@@ -1,9 +1,9 @@
 # Morrow House Front Desk
 
 A Mazer Bootstrap 5 customization for a fictional 40-room boutique hotel in
-Pune. Front Desk uses the arrival schedule and room board to spot guests whose
-rooms need attention. Housekeepers use the same app to start and complete
-their assigned jobs.
+Pune. Front Desk sees the shift overview, arrivals, departures, in-house stays,
+room inventory, and housekeeping workload. Housekeepers use the same app to
+start and complete their assigned jobs.
 
 ## Start
 
@@ -26,9 +26,10 @@ Open the local URL Vite prints. To serve the production build, run
 2. Choose **Assign cleaning**, select Asha Menon, and confirm the priority task.
    Front Desk shows the assignee immediately.
 3. Change **View as** to **Asha Menon** under Housekeeping. Start cleaning room 204
-   and then choose **Mark room ready**.
-4. Return to **Front Desk Manager**. Room 204 is ready, the cleaning task appears
-   as complete, and the arrival is clear of the at-risk list.
+   and then choose **Mark room ready**. The task moves to the **Completed** tab.
+4. Return to **Front Desk Manager**. The ready-room count increases and the
+   arrival leaves **Needs attention**. On **Room board**, room 204 shows as
+   ready. On **Housekeeping**, its task appears under **Completed**.
 5. Use **Reset demo data** in the sidebar to replay the original shift.
 
 A different assignee can be selected before the task is complete. The assignment
@@ -36,16 +37,23 @@ moves between staff lists and keeps its due time and progress.
 
 ## Design decisions
 
-- **Front desk starts with arrival timing.** The top of the page shows the status
-  of expected arrivals, current risk, and the next 90 minutes. The room board and
-  full housekeeping list support decisions further down the page.
+- **Each page answers one question.** Overview shows what needs attention now.
+  Stays shows who is coming, leaving, or staying. Room board shows each room's
+  condition and upcoming use. Housekeeping shows who owns each task and how far
+  along it is. The overview links to the detailed screens and arrival filters.
+- **Page URLs carry the view.** A link can open a specific page, tab, or floor.
+  For example, `#/stays/arrivals?filter=risk` opens the at-risk arrivals. Browser
+  Back and refresh restore the selected screen.
+- **One stay list connects the shift.** Room 209's departure shows a 2:15 PM
+  checkout, its next guest is expected at 3:20 PM, and its cleaning estimate
+  is 3:35 PM. The room detail puts those times together and shows the expected
+  15-minute delay. Stays and handover notes are read-only.
 - **Warm boutique styling.** Deep plum gives the shell a clear identity. Warm
   white keeps dense information readable. Terracotta signals urgent work and
   primary assignment actions. Text labels and icons accompany status colours.
 - **One role selector.** The front desk sees the property, while Asha and Riya
-  each see their own work queue. The staff view puts priority work first. On
-  narrow screens, the desk’s urgent queue moves above the arrival list, and room
-  boards stack by floor.
+  each see their own Open and Completed tabs. The staff view puts priority work
+  first and includes room preparation notes.
 - **One complete interaction.** Choosing a housekeeper shows their open workload
   and shift hours. The same task moves through assigned, in progress, and complete.
   A completed cleaning task marks the room ready under the fictional hotel’s rule.
@@ -57,18 +65,23 @@ moves between staff lists and keeps its due time and progress.
 
 ## Data and code
 
-The browser fetches [hotel.json](src/static/hotel.json), a fictional set of
-40 rooms, 12 arrivals, two housekeepers, and two starting tasks. It saves the
-selected view and task updates in browser storage. All three views read that one
-task list. The **View as** switch is a demo control.
+The browser fetches [hotel.json](src/static/hotel.json), a fictional snapshot of
+40 rooms, 27 stays, two housekeepers, three starting tasks, and two handover
+notes. On the selected day, those stays include 12 arrivals, 8 departures, and
+12 rooms currently occupied. A stay can be part of more than one count.
+
+The browser saves task changes and the last selected role in local storage.
+Room status, room totals, and arrival risk are calculated from the same task
+list across the app. The **View as** switch is a demo control.
 
 | File | Responsibility |
 |---|---|
 | `src/index.html` | Mazer dashboard shell, view selector and Bootstrap dialogs |
 | `src/hotel/styles.css` | Hotel visual identity and responsive layouts |
-| `src/hotel/model.js` | Data checks, arrival risk, assignment and cleaning workflow |
-| `src/hotel/views.js` | Front desk, room board and housekeeping screens |
-| `src/hotel/app.js` | Fetch, shared browser state, controls and focus handling |
+| `src/hotel/model.js` | Stay and room summaries, data checks, arrival risk, and the cleaning workflow |
+| `src/hotel/routes.js` | Page URLs, role destinations, and filters |
+| `src/hotel/views.js` | Front desk pages and the staff task screen |
+| `src/hotel/app.js` | Fetch, shared browser state, navigation, controls and focus handling |
 
 The fork retains Mazer’s MIT [license](LICENSE), Bootstrap styles, Sass foundation,
 icon font, and sidebar controller. This dashboard started from
@@ -85,7 +98,6 @@ npx playwright install chromium
 npm run check
 ```
 
-The checks cover the sample data, urgency and task ownership, assignment and
-reassignment, progress and completion, persistence after reload, room and arrival
-filters, dialog keyboard controls, data-load recovery, and accessible desktop
-and mobile browser layouts.
+The checks cover the sample data, room turnover, task ownership, assignment and
+completion, browser history, persistence after reload, page filters, dialog
+keyboard controls, data-load recovery, and desktop and mobile accessibility.

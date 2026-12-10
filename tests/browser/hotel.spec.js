@@ -3,7 +3,17 @@ import { expect, test } from '@playwright/test';
 
 async function openDesk(page) {
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Today’s arrivals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shift overview' })).toBeVisible();
+}
+
+async function revealNavigation(page) {
+  const toggle = page.getByRole('button', { name: 'Open navigation' });
+  if (await toggle.isVisible()) await toggle.click();
+}
+
+async function openSection(page, name) {
+  await revealNavigation(page);
+  await page.getByRole('navigation', { name: 'Dashboard sections' }).getByRole('link', { name, exact: true }).click();
 }
 
 async function assignRoom(page, name) {
@@ -20,6 +30,7 @@ async function assignRoom(page, name) {
 
 test('an urgent arrival becomes a staff task and completing it updates the desk', async ({ page }) => {
   await openDesk(page);
+  await expect(page.getByRole('link', { name: /Rooms ready now/ }).locator('strong')).toHaveText('20');
   await assignRoom(page, 'Asha Menon');
   await page.getByLabel('View as').selectOption('asha');
   await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
@@ -28,20 +39,27 @@ test('an urgent arrival becomes a staff task and completing it updates the desk'
   await task.getByRole('button', { name: /Start cleaning/ }).click();
   await expect(task.getByText('In progress')).toBeVisible();
   await task.getByRole('button', { name: /Mark room ready/ }).click();
-  await expect(page.locator('#completed').getByText('Room 204 is ready')).toBeVisible();
+  await expect(task).toHaveCount(0);
+  await page.getByRole('link', { name: /Completed 2/ }).click();
+  const completed = page.getByRole('region', { name: 'Completed this shift' });
+  await expect(completed.getByText('Room 204 is ready')).toBeVisible();
 
   await page.reload();
-  await expect(page.locator('#completed').getByText('Room 204 is ready')).toBeVisible();
+  await expect(completed.getByText('Room 204 is ready')).toBeVisible();
   await page.getByLabel('View as').selectOption('front-desk');
+  await expect(page.getByRole('link', { name: /Rooms ready now/ }).locator('strong')).toHaveText('21');
+  await expect(page.getByRole('link', { name: '2 arrivals at risk' })).toBeVisible();
   await expect(page.locator('[data-priority-room="204"]')).toHaveCount(0);
+  await openSection(page, 'Room board');
+  await expect(page.locator('[data-room-count="ready"]')).toHaveText('21');
   await expect(page.getByRole('button', { name: 'Room 204, Ready', exact: true })).toBeVisible();
-  await expect(page.locator('[data-manager-task="204"]').getByText('Complete', { exact: true })).toBeVisible();
+  await openSection(page, 'Housekeeping');
+  await expect(page.getByRole('region', { name: 'Completed', exact: true }).locator('[data-manager-task="204"]')).toBeVisible();
 
-  const mobileNav = page.getByRole('button', { name: 'Open navigation' });
-  if (await mobileNav.isVisible()) await mobileNav.click();
+  await revealNavigation(page);
   await page.getByRole('button', { name: 'Reset demo data' }).click();
   await page.getByRole('dialog').getByRole('button', { name: 'Reset demo', exact: true }).click();
-  await expect(page.getByRole('button', { name: 'Room 204, Needs cleaning', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shift overview' })).toBeVisible();
   await expect(page.locator('[data-priority-room="204"]').getByRole('button', { name: 'Assign cleaning' })).toBeVisible();
 });
 
@@ -55,19 +73,48 @@ test('reassignment moves the task to the other person and preserves one owner', 
   await expect(page.locator('[data-staff-task="204"] .staff-task-meta').getByText('Assigned')).toBeVisible();
 });
 
-test('order of arrivals, floor filtering, and room details are accessible by keyboard', async ({ page }) => {
+test('the stays page links arrivals, departures, and in-house views with browser history', async ({ page }) => {
   await openDesk(page);
-  const schedule = page.getByRole('region', { name: 'Arrival schedule' });
-  await schedule.getByRole('button', { name: 'At risk', exact: true }).press('Enter');
-  await expect(schedule.getByRole('button', { name: 'At risk', exact: true })).toBeFocused();
-  await expect(schedule.getByRole('row').filter({ hasText: 'Ananya Rao' })).toBeVisible();
-  await expect(schedule.getByText('Sameer Malhotra')).toHaveCount(0);
+  await page.getByRole('link', { name: '3 arrivals at risk' }).press('Enter');
+  await expect(page).toHaveURL(/#\/stays\/arrivals\?filter=risk$/);
+  await expect(page.getByRole('heading', { name: 'Stays', level: 1 })).toBeFocused();
+  const filters = page.getByRole('navigation', { name: 'Filter arrivals' });
+  await expect(filters.getByRole('link', { name: 'At risk' })).toHaveAttribute('aria-current', 'page');
+  await expect(page.getByRole('table', { name: 'Arrivals' }).locator('tbody tr')).toHaveCount(3);
+  await expect(page.getByRole('row').filter({ hasText: 'Ananya Rao' })).toBeVisible();
+
+  await filters.getByRole('link', { name: 'All arrivals' }).press('Enter');
+  await expect(filters.getByRole('link', { name: 'All arrivals' })).toBeFocused();
+  await expect(page.getByRole('table', { name: 'Arrivals' }).locator('tbody tr')).toHaveCount(12);
+  const views = page.getByRole('navigation', { name: 'Stay views' });
+  await views.getByRole('link', { name: 'Departures 8' }).click();
+  await expect(page.getByRole('row').filter({ hasText: 'Vikram Sethi' })).toContainText('Overdue');
+  await expect(page.getByRole('row').filter({ hasText: 'Nandini Dutta' })).toContainText('Left 2:15 PM');
+  await views.getByRole('link', { name: 'In house 12' }).click();
+  await expect(page.getByRole('table', { name: 'In house' }).locator('tbody tr')).toHaveCount(12);
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/stays\/departures$/);
+  await expect(page.getByRole('table', { name: 'Departures' })).toBeVisible();
+  await page.reload();
+  await expect(views.getByRole('link', { name: 'Departures 8' })).toHaveAttribute('aria-current', 'page');
+});
+
+test('the room board retains its floor filter and explains a same-day turnover', async ({ page }) => {
+  await openDesk(page);
+  await openSection(page, 'Room board');
+  await expect(page.getByRole('heading', { name: 'Room board', level: 1 })).toBeFocused();
   await page.getByLabel('Filter room floor').selectOption('2');
+  await expect(page).toHaveURL(/#\/rooms\?floor=2$/);
+  await page.reload();
+  await expect(page.getByLabel('Filter room floor')).toHaveValue('2');
   await expect(page.locator('.room-chip')).toHaveCount(10);
-  const room = page.getByRole('button', { name: 'Room 204, Needs cleaning', exact: true });
+  const room = page.getByRole('button', { name: 'Room 209, Cleaning', exact: true });
   await room.press('Enter');
-  const dialog = page.getByRole('dialog', { name: 'Room 204' });
-  await expect(dialog.getByText('Ananya Rao · 3:00 PM')).toBeVisible();
+  const dialog = page.getByRole('dialog', { name: 'Room 209' });
+  await expect(dialog.getByText('2:15 PM · Nandini Dutta')).toBeVisible();
+  await expect(dialog.getByText('Eva D’Souza · 3:20 PM')).toBeVisible();
+  await expect(dialog.getByText('3:35 PM', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('Cleaning is estimated to finish 15 min after arrival.')).toBeVisible();
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(room).toBeFocused();
@@ -78,26 +125,38 @@ test('loading errors offer retry and successful retry shows the desk', async ({ 
   await page.goto('/');
   await expect(page.getByRole('alert')).toContainText('We couldn’t load the hotel data.');
   await page.getByRole('button', { name: 'Try again' }).click();
-  await expect(page.getByRole('heading', { name: 'Today’s arrivals' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Shift overview' })).toBeVisible();
 });
 
-test('the desk and assignment dialog pass accessibility checks', async ({ page }) => {
+test('the hotel screens and assignment dialog pass accessibility checks', async ({ page }) => {
   await openDesk(page);
   const check = () => new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21aa']).analyze();
-  const desk = await check();
-  expect(desk.violations).toEqual([]);
+  expect((await check()).violations).toEqual([]);
   await page.locator('[data-priority-room="204"]').getByRole('button', { name: 'Assign cleaning' }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
-  const dialog = await check();
-  expect(dialog.violations).toEqual([]);
+  expect((await check()).violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  for (const name of ['Stays', 'Room board', 'Housekeeping']) {
+    await openSection(page, name);
+    expect((await check()).violations).toEqual([]);
+  }
+  await page.getByLabel('View as').selectOption('asha');
+  expect((await check()).violations).toEqual([]);
 });
 
-test('the overview fits narrow and wide viewports', async ({ page }, info) => {
-  await openDesk(page);
+test('each screen fits narrow and wide viewports', async ({ page }, info) => {
   const widths = info.project.name === 'mobile' ? [320, 390, 768] : [1200, 1440];
-  for (const width of widths) {
-    await page.setViewportSize({ width, height: 900 });
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  const screens = [
+    ['overview', 'Shift overview'], ['stays/departures', 'Stays'], ['rooms', 'Room board'],
+    ['housekeeping', 'Housekeeping'], ['my-tasks/riya', 'My tasks'],
+  ];
+  for (const [route, heading] of screens) {
+    await page.goto('/#/' + route);
+    await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible();
+    for (const width of widths) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), route + ' at ' + width).toBe(true);
+    }
   }
 });
 

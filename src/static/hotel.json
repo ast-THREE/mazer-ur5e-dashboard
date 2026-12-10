@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "property": {"name":"Morrow House","location":"Pune, India","snapshot":"2026-12-11T14:40:00+05:30","timeZone":"Asia/Kolkata"},
   "staff": [
     {"id":"asha","name":"Asha Menon","initials":"AM","role":"Housekeeping","shiftStart":"09:00","shiftEnd":"18:00"},
@@ -19,12 +19,12 @@
     {"number":"201","floor":2,"type":"Garden twin","status":"ready","readyAt":null,"note":null},
     {"number":"202","floor":2,"type":"Studio suite","status":"ready","readyAt":null,"note":null},
     {"number":"203","floor":2,"type":"Courtyard king","status":"occupied","readyAt":null,"note":null},
-    {"number":"204","floor":2,"type":"Courtyard king","status":"dirty","readyAt":null,"note":"Previous guest checked out at 2:20 PM."},
+    {"number":"204","floor":2,"type":"Courtyard king","status":"dirty","readyAt":null,"note":"Make up the room with feather-free bedding."},
     {"number":"205","floor":2,"type":"Studio suite","status":"occupied","readyAt":null,"note":null},
     {"number":"206","floor":2,"type":"Courtyard king","status":"ready","readyAt":null,"note":null},
     {"number":"207","floor":2,"type":"Garden twin","status":"ready","readyAt":null,"note":null},
     {"number":"208","floor":2,"type":"Studio suite","status":"ready","readyAt":null,"note":null},
-    {"number":"209","floor":2,"type":"Garden twin","status":"cleaning","readyAt":"2026-12-11T15:35:00+05:30","note":"Clean-in-progress estimate from housekeeping."},
+    {"number":"209","floor":2,"type":"Garden twin","status":"cleaning","readyAt":"2026-12-11T15:35:00+05:30","note":"Make up both twin beds and replenish the bath towels."},
     {"number":"210","floor":2,"type":"Garden twin","status":"occupied","readyAt":null,"note":null},
     {"number":"301","floor":3,"type":"Studio suite","status":"occupied","readyAt":null,"note":null},
     {"number":"302","floor":3,"type":"Courtyard king","status":"ready","readyAt":null,"note":null},
@@ -47,22 +47,42 @@
     {"number":"409","floor":4,"type":"Studio suite","status":"cleaning","readyAt":"2026-12-11T15:10:00+05:30","note":null},
     {"number":"410","floor":4,"type":"Courtyard king","status":"ready","readyAt":null,"note":null}
   ],
-  "arrivals": [
-    {"id":"MH-4421","guest":"Ishan Shah","room":"103","eta":"2026-12-11T12:55:00+05:30","guests":1,"checkedIn":true},
-    {"id":"MH-4422","guest":"Nisha Sethi","room":"203","eta":"2026-12-11T13:15:00+05:30","guests":2,"checkedIn":true},
-    {"id":"MH-4423","guest":"Meera Kapoor","room":"102","eta":"2026-12-11T14:25:00+05:30","guests":1,"checkedIn":true},
-    {"id":"MH-4424","guest":"Sameer Malhotra","room":"101","eta":"2026-12-11T14:50:00+05:30","guests":2,"checkedIn":false},
-    {"id":"MH-4425","guest":"Ananya Rao","room":"204","eta":"2026-12-11T15:00:00+05:30","guests":2,"checkedIn":false},
-    {"id":"MH-4426","guest":"Eva D’Souza","room":"209","eta":"2026-12-11T15:20:00+05:30","guests":2,"checkedIn":false},
-    {"id":"MH-4427","guest":"Aditya Menon","room":"303","eta":"2026-12-11T15:35:00+05:30","guests":1,"checkedIn":false},
-    {"id":"MH-4428","guest":"Ira Kulkarni","room":"307","eta":"2026-12-11T16:10:00+05:30","guests":2,"checkedIn":false},
-    {"id":"MH-4429","guest":"Rohit Bhat","room":"208","eta":"2026-12-11T16:40:00+05:30","guests":2,"checkedIn":false},
-    {"id":"MH-4430","guest":"Tara Khanna","room":"401","eta":"2026-12-11T17:20:00+05:30","guests":1,"checkedIn":false},
-    {"id":"MH-4431","guest":"Zoya Dave","room":"405","eta":"2026-12-11T18:00:00+05:30","guests":2,"checkedIn":false},
-    {"id":"MH-4432","guest":"Mira Fernandes","room":"402","eta":"2026-12-11T19:10:00+05:30","guests":1,"checkedIn":false}
+  "stays": [
+    {"id":"MH-4421","guest":"Ishan Shah","room":"103","guests":1,"arrivalAt":"2026-12-11T12:55:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":"2026-12-11T12:58:00+05:30","checkedOutAt":null},
+    {"id":"MH-4422","guest":"Nisha Sethi","room":"203","guests":2,"arrivalAt":"2026-12-11T13:15:00+05:30","checkoutAt":"2026-12-13T11:00:00+05:30","checkedInAt":"2026-12-11T13:19:00+05:30","checkedOutAt":null},
+    {"id":"MH-4423","guest":"Meera Kapoor","room":"102","guests":1,"arrivalAt":"2026-12-11T14:25:00+05:30","checkoutAt":"2026-12-13T11:30:00+05:30","checkedInAt":"2026-12-11T14:28:00+05:30","checkedOutAt":null},
+    {"id":"MH-4424","guest":"Sameer Malhotra","room":"101","guests":2,"arrivalAt":"2026-12-11T14:50:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4425","guest":"Ananya Rao","room":"204","guests":2,"arrivalAt":"2026-12-11T15:00:00+05:30","checkoutAt":"2026-12-13T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4426","guest":"Eva D’Souza","room":"209","guests":2,"arrivalAt":"2026-12-11T15:20:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4427","guest":"Aditya Menon","room":"303","guests":1,"arrivalAt":"2026-12-11T15:35:00+05:30","checkoutAt":"2026-12-12T11:30:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4428","guest":"Ira Kulkarni","room":"307","guests":2,"arrivalAt":"2026-12-11T16:10:00+05:30","checkoutAt":"2026-12-13T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4429","guest":"Rohit Bhat","room":"208","guests":2,"arrivalAt":"2026-12-11T16:40:00+05:30","checkoutAt":"2026-12-13T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4430","guest":"Tara Khanna","room":"401","guests":1,"arrivalAt":"2026-12-11T17:20:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4431","guest":"Zoya Dave","room":"405","guests":2,"arrivalAt":"2026-12-11T18:00:00+05:30","checkoutAt":"2026-12-13T12:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4432","guest":"Mira Fernandes","room":"402","guests":1,"arrivalAt":"2026-12-11T19:10:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":null,"checkedOutAt":null},
+    {"id":"MH-4390","guest":"Arjun Bhave","room":"107","guests":2,"arrivalAt":"2026-12-09T16:00:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":"2026-12-09T16:12:00+05:30","checkedOutAt":null},
+    {"id":"MH-4411","guest":"Leah Fernandes","room":"110","guests":1,"arrivalAt":"2026-12-10T18:00:00+05:30","checkoutAt":"2026-12-13T11:00:00+05:30","checkedInAt":"2026-12-10T18:04:00+05:30","checkedOutAt":null},
+    {"id":"MH-4403","guest":"Isha Paranjape","room":"205","guests":2,"arrivalAt":"2026-12-10T15:00:00+05:30","checkoutAt":"2026-12-11T15:45:00+05:30","checkedInAt":"2026-12-10T15:06:00+05:30","checkedOutAt":null},
+    {"id":"MH-4374","guest":"Dev Verma","room":"210","guests":2,"arrivalAt":"2026-12-08T18:10:00+05:30","checkoutAt":"2026-12-12T12:00:00+05:30","checkedInAt":"2026-12-08T18:15:00+05:30","checkedOutAt":null},
+    {"id":"MH-4402","guest":"Kabir Sood","room":"301","guests":2,"arrivalAt":"2026-12-10T14:20:00+05:30","checkoutAt":"2026-12-12T11:30:00+05:30","checkedInAt":"2026-12-10T14:25:00+05:30","checkedOutAt":null},
+    {"id":"MH-4389","guest":"Priya Kulkarni","room":"305","guests":1,"arrivalAt":"2026-12-09T15:30:00+05:30","checkoutAt":"2026-12-13T11:00:00+05:30","checkedInAt":"2026-12-09T15:32:00+05:30","checkedOutAt":null},
+    {"id":"MH-4401","guest":"Vikram Sethi","room":"310","guests":2,"arrivalAt":"2026-12-10T14:00:00+05:30","checkoutAt":"2026-12-11T14:30:00+05:30","checkedInAt":"2026-12-10T14:17:00+05:30","checkedOutAt":null},
+    {"id":"MH-4410","guest":"Neel Bhat","room":"403","guests":1,"arrivalAt":"2026-12-10T17:30:00+05:30","checkoutAt":"2026-12-12T11:00:00+05:30","checkedInAt":"2026-12-10T17:27:00+05:30","checkedOutAt":null},
+    {"id":"MH-4399","guest":"Kavya Desai","room":"407","guests":2,"arrivalAt":"2026-12-10T13:00:00+05:30","checkoutAt":"2026-12-12T11:30:00+05:30","checkedInAt":"2026-12-10T13:10:00+05:30","checkedOutAt":null},
+    {"id":"MH-4387","guest":"Nandini Dutta","room":"209","guests":2,"arrivalAt":"2026-12-09T14:00:00+05:30","checkoutAt":"2026-12-11T14:00:00+05:30","checkedInAt":"2026-12-09T14:09:00+05:30","checkedOutAt":"2026-12-11T14:15:00+05:30"},
+    {"id":"MH-4406","guest":"Rohan Bendre","room":"204","guests":1,"arrivalAt":"2026-12-10T15:30:00+05:30","checkoutAt":"2026-12-11T14:15:00+05:30","checkedInAt":"2026-12-10T15:35:00+05:30","checkedOutAt":"2026-12-11T14:20:00+05:30"},
+    {"id":"MH-4393","guest":"Nina Joseph","room":"303","guests":2,"arrivalAt":"2026-12-09T16:00:00+05:30","checkoutAt":"2026-12-11T11:00:00+05:30","checkedInAt":"2026-12-09T16:11:00+05:30","checkedOutAt":"2026-12-11T11:10:00+05:30"},
+    {"id":"MH-4405","guest":"Omar Khan","room":"104","guests":1,"arrivalAt":"2026-12-10T15:30:00+05:30","checkoutAt":"2026-12-11T12:00:00+05:30","checkedInAt":"2026-12-10T15:31:00+05:30","checkedOutAt":"2026-12-11T11:50:00+05:30"},
+    {"id":"MH-4407","guest":"Saira Merchant","room":"405","guests":2,"arrivalAt":"2026-12-10T16:30:00+05:30","checkoutAt":"2026-12-11T12:30:00+05:30","checkedInAt":"2026-12-10T16:40:00+05:30","checkedOutAt":"2026-12-11T12:30:00+05:30"},
+    {"id":"MH-4400","guest":"Leena Thomas","room":"101","guests":1,"arrivalAt":"2026-12-10T14:00:00+05:30","checkoutAt":"2026-12-11T11:00:00+05:30","checkedInAt":"2026-12-10T14:08:00+05:30","checkedOutAt":"2026-12-11T10:20:00+05:30"}
   ],
   "tasks": [
     {"room":"209","staffId":"riya","priority":true,"status":"in-progress","due":"2026-12-11T15:20:00+05:30"},
-    {"room":"405","staffId":"asha","priority":false,"status":"assigned","due":"2026-12-11T17:30:00+05:30"}
+    {"room":"405","staffId":"asha","priority":false,"status":"assigned","due":"2026-12-11T17:30:00+05:30"},
+    {"room":"101","staffId":"asha","priority":false,"status":"done","due":"2026-12-11T14:50:00+05:30"}
+  ],
+  "handover": [
+    {"room":"205","at":"2026-12-11T14:05:00+05:30","author":"Meenal · Morning desk","text":"Late checkout approved until 3:45 PM."},
+    {"room":"106","at":"2026-12-11T13:30:00+05:30","author":"Sanjay · Maintenance","text":"Bathroom repair is underway. Recheck the room with maintenance at 4:00 PM."}
   ]
 }

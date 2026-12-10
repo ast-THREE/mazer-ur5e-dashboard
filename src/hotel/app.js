@@ -5,8 +5,9 @@ import '../assets/scss/app.scss';
 import './styles.css';
 import { sidebar } from '../assets/static/js/components/sidebar.js';
 import isDesktop from '../assets/static/js/helper/isDesktop.js';
-import { FRONT_DESK, assignCleaning, restoreSession, roomStatus, updateCleaning, validateHotel } from './model.js';
-import { escapeHtml as e, frontDeskView, icon, roomStatusLabel, staffName, staffView, timeLabel } from './views.js';
+import { FRONT_DESK, assignCleaning, isOnShift, restoreSession, staysForRoom, updateCleaning, validateHotel } from './model.js';
+import { managerNavigation, resolveRoute, roleUrl, roomsUrl } from './routes.js';
+import { escapeHtml as e, icon, managerView, roomDetails, staffName, staffView, timeLabel } from './views.js';
 
 const STORAGE_KEY = 'morrow-house-front-desk-v1';
 const $ = selector => document.querySelector(selector);
@@ -25,30 +26,26 @@ let session;
 let assigningRoom;
 let dialogFocus;
 let noticeTimer;
-let section = 'overview';
-const filters = { arrivals: 'next', floor: 'all' };
-
-const navigation = {
-  desk: [['overview', 'Overview', 'grid-1x2'], ['arrivals', 'Arrivals', 'calendar3'],
-    ['rooms', 'Room board', 'door-open'], ['tasks', 'Housekeeping', 'clipboard-check']],
-  staff: [['overview', 'My tasks', 'clipboard-check'], ['completed', 'Completed', 'check2-circle']],
-};
+let route;
 
 function renderNavigation() {
-  const items = session.view === FRONT_DESK ? navigation.desk : navigation.staff;
-  $('#section-nav').innerHTML = items.map(([id, label, graphic]) =>
-    `<li class="sidebar-item${section === id ? ' active' : ''}"><a class="sidebar-link" href="#${id}"${section === id ? ' aria-current="location"' : ''}>
+  const home = roleUrl(session.view);
+  const items = session.view === FRONT_DESK ? managerNavigation
+    : [{ page: 'my-tasks', label: 'My tasks', graphic: 'clipboard-check', href: home }];
+  $('.hotel-brand').href = home;
+  $('#section-nav').innerHTML = items.map(({ page, label, graphic, href }) =>
+    `<li class="sidebar-item${route.page === page ? ' active' : ''}"><a class="sidebar-link" href="${href}"${route.page === page ? ' aria-current="page"' : ''}>
       ${icon(graphic)}<span>${label}</span></a></li>`).join('');
 }
 
 function render() {
   const desk = session.view === FRONT_DESK;
   $('#workspace-name').textContent = desk ? 'Front desk' : 'Housekeeping';
-  document.title = (desk ? 'Front desk' : 'My tasks') + ' · ' + hotel.property.name;
   view.value = session.view;
   renderNavigation();
-  dashboard.innerHTML = desk ? frontDeskView(hotel, session, filters) : staffView(hotel, session);
+  dashboard.innerHTML = desk ? managerView(hotel, session.tasks, route) : staffView(hotel, session.tasks, route);
   dashboard.hidden = false;
+  document.title = $('#page-title').textContent + ' · ' + hotel.property.name;
 }
 
 function savedSession() {
@@ -61,7 +58,7 @@ function savedSession() {
 
 function saveSession() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify({ snapshot: hotel.property.snapshot, ...session }));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ version: hotel.version, snapshot: hotel.property.snapshot, ...session }));
     return true;
   } catch {
     return false;
@@ -103,6 +100,29 @@ function syncNavigation() {
   toggle.setAttribute('aria-expanded', String(open));
   if (narrow && open && !wasOpen) $('.sidebar-hide').focus();
   if (narrow && !open && wasOpen && restoreFocus) toggle.focus();
+}
+
+function navigate(hash, { push = false, focusPage = false, focusSelector } = {}) {
+  const destination = resolveRoute(hash, hotel, session.view);
+  if (route?.href !== destination.href) {
+    const openDialog = Object.values(modalElements).find(element => element.classList.contains('show'));
+    if (openDialog) Modal.getInstance(openDialog).hide();
+  }
+  closeMobileNavigation();
+  if (window.location.hash !== destination.href) {
+    window.history[push ? 'pushState' : 'replaceState'](null, '', destination.href);
+  }
+  route = destination;
+  if (session.view !== route.view) {
+    session.view = route.view;
+    saveSession();
+  }
+  render();
+  if (focusSelector) $(focusSelector)?.focus({ preventScroll: true });
+  if (focusPage) {
+    window.scrollTo(0, 0);
+    $('#page-title').focus({ preventScroll: true });
+  }
 }
 
 const navigationObserver = new MutationObserver(syncNavigation);
@@ -151,8 +171,7 @@ async function loadHotel() {
     $('#sidebar').setAttribute('aria-label', hotel.property.name);
     populateViewSelector();
     $('#reset-button').disabled = false;
-    section = 'overview';
-    render();
+    navigate(window.location.hash);
   } catch (error) {
     view.disabled = true;
     $('#reset-button').disabled = true;
@@ -166,12 +185,12 @@ async function loadHotel() {
 
 function openAssignment(roomNumber, trigger) {
   const room = hotel.rooms.find(entry => entry.number === roomNumber);
-  const arrival = hotel.arrivals.find(entry => entry.room === roomNumber && !entry.checkedIn);
+  const arrival = staysForRoom(hotel, roomNumber).next;
   if (!room || !arrival) return;
   assigningRoom = roomNumber;
   const existing = session.tasks.find(task => task.room === roomNumber);
-  const due = existing?.due ?? arrival.eta;
-  const arrivalDetail = due === arrival.eta ? e(arrival.id) : 'Arrives ' + timeLabel(arrival.eta);
+  const due = existing?.due ?? arrival.arrivalAt;
+  const arrivalDetail = due === arrival.arrivalAt ? e(arrival.id) : 'Arrives ' + timeLabel(arrival.arrivalAt);
   $('#assign-title').textContent = existing ? 'Change housekeeper' : 'Assign housekeeping';
   $('#assign-room').textContent = `Room ${roomNumber} · ${room.type}`;
   $('#assign-submit').textContent = existing ? 'Save assignment' : 'Assign task';
@@ -179,11 +198,12 @@ function openAssignment(roomNumber, trigger) {
     <div><strong>Ready by ${timeLabel(due)}</strong><small>${e(arrival.guest)} · ${arrivalDetail}</small></div>`;
   $('#assignee-list').innerHTML = hotel.staff.map(staff => {
     const workload = session.tasks.filter(task => task.staffId === staff.id && task.status !== 'done').length;
+    const shift = isOnShift(staff, hotel.property.snapshot) ? 'on shift until ' + e(staff.shiftEnd) : 'off shift';
     return `<label class="person-option">
       <input class="form-check-input" type="radio" name="assignee" value="${e(staff.id)}"
         ${existing?.staffId === staff.id ? 'checked' : ''} required />
       <span class="guest-initials" aria-hidden="true">${e(staff.initials)}</span>
-      <span><strong>${e(staff.name)}</strong><small>${workload} open ${workload === 1 ? 'task' : 'tasks'} · on shift until ${e(staff.shiftEnd)}</small></span>
+      <span><strong>${e(staff.name)}</strong><small>${workload} open ${workload === 1 ? 'task' : 'tasks'} · ${shift}</small></span>
     </label>`;
   }).join('');
   $('#assign-priority').checked = existing?.priority ?? true;
@@ -194,18 +214,8 @@ function openAssignment(roomNumber, trigger) {
 function openRoom(roomNumber, trigger) {
   const room = hotel.rooms.find(entry => entry.number === roomNumber);
   if (!room) return;
-  const status = roomStatus(room, session.tasks);
-  const arrival = hotel.arrivals.find(entry => entry.room === roomNumber && !entry.checkedIn);
-  const task = session.tasks.find(entry => entry.room === roomNumber);
   $('#room-title').textContent = 'Room ' + roomNumber;
-  $('#room-details').innerHTML = `<dl class="room-details">
-    <div><dt>Room type</dt><dd>${e(room.type)} · Floor ${room.floor}</dd></div>
-    <div><dt>Room status</dt><dd>${e(roomStatusLabel(status))}</dd></div>
-    ${arrival ? `<div><dt>Next arrival</dt><dd>${e(arrival.guest)} · ${timeLabel(arrival.eta)}</dd></div>` : ''}
-    ${room.readyAt && status === 'cleaning' ? `<div><dt>Cleaning estimate</dt><dd>${timeLabel(room.readyAt)}</dd></div>` : ''}
-    ${task ? `<div><dt>Housekeeper</dt><dd>${e(staffName(hotel, task.staffId))}</dd></div>` : ''}
-    ${room.note && ['dirty', 'cleaning', 'out'].includes(status) ? `<div><dt>Room note</dt><dd>${e(room.note)}</dd></div>` : ''}
-    </dl>`;
+  $('#room-details').innerHTML = roomDetails(hotel, room, session.tasks);
   showDialog('room', trigger);
 }
 
@@ -226,12 +236,8 @@ $('#assign-form').addEventListener('submit', event => {
 dashboard.addEventListener('click', event => {
   const control = event.target.closest('button[data-action]');
   if (!control) return;
-  const { action, room, filter } = control.dataset;
-  if (action === 'arrivals') {
-    filters.arrivals = filter;
-    render();
-    dashboard.querySelector(`[data-filter="${CSS.escape(filter)}"]`).focus({ preventScroll: true });
-  } else if (action === 'room') {
+  const { action, room } = control.dataset;
+  if (action === 'room') {
     openRoom(room, control);
   } else if (action === 'assign') {
     openAssignment(room, control);
@@ -240,12 +246,7 @@ dashboard.addEventListener('click', event => {
       session.tasks = updateCleaning(session.tasks, room, session.view, action === 'start' ? 'in-progress' : 'done');
       saveAndRender(action === 'start' ? `Cleaning started for room ${room}.` : `Room ${room} is ready.`);
       const nextControl = dashboard.querySelector(`[data-action="finish"][data-room="${CSS.escape(room)}"]`);
-      if (nextControl) nextControl.focus({ preventScroll: true });
-      else {
-        const completedTitle = $('#completed-title');
-        completedTitle.tabIndex = -1;
-        completedTitle.focus({ preventScroll: true });
-      }
+      (nextControl ?? $('.view-tabs [aria-current="page"]')).focus({ preventScroll: true });
     } catch (error) {
       notify(error.message, true);
     }
@@ -254,29 +255,30 @@ dashboard.addEventListener('click', event => {
 
 dashboard.addEventListener('change', event => {
   if (event.target.id !== 'floor-filter') return;
-  filters.floor = event.target.value;
-  render();
-  $('#floor-filter').focus({ preventScroll: true });
+  navigate(roomsUrl(event.target.value), { push: true, focusSelector: '#floor-filter' });
 });
 
 view.addEventListener('change', () => {
-  session.view = view.value;
-  section = 'overview';
-  saveAndRender();
-  window.scrollTo(0, 0);
+  navigate(roleUrl(view.value), { push: true, focusPage: true });
 });
 
-$('#section-nav').addEventListener('click', event => {
-  const link = event.target.closest('a');
+document.addEventListener('click', event => {
+  if (!hotel || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#/"]');
   if (!link) return;
   event.preventDefault();
-  section = link.hash.slice(1);
-  renderNavigation();
-  closeMobileNavigation();
-  const target = document.getElementById(section);
-  target.tabIndex = -1;
-  target.focus({ preventScroll: true });
-  target.scrollIntoView();
+  const controls = link.closest('.view-tabs, .filter-group');
+  const focusSelector = controls ? `.${controls.classList[0]} a[href="${CSS.escape(link.hash)}"]` : undefined;
+  navigate(link.hash, { push: true, focusPage: !controls, focusSelector });
+});
+
+$('.skip-link').addEventListener('click', event => {
+  event.preventDefault();
+  $('#workspace').focus();
+});
+
+window.addEventListener('hashchange', () => {
+  if (hotel && session) navigate(window.location.hash, { focusPage: true });
 });
 
 document.addEventListener('keydown', event => {
@@ -289,12 +291,10 @@ document.addEventListener('keydown', event => {
 $('#reset-button').addEventListener('click', event => { if (hotel) showDialog('reset', event.currentTarget); });
 $('#confirm-reset').addEventListener('click', () => {
   session = restoreSession(hotel);
-  filters.arrivals = 'next';
-  filters.floor = 'all';
-  section = 'overview';
   modals.reset.hide();
-  saveAndRender('The original shift has been restored.');
-  window.scrollTo(0, 0);
+  const saved = saveSession();
+  navigate(roleUrl(session.view), { push: true, focusPage: true });
+  notify(saved ? 'The original shift has been restored.' : 'The shift was reset in this tab.', !saved);
 });
 $('#retry-button').addEventListener('click', loadHotel);
 
