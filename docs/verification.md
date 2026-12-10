@@ -87,7 +87,9 @@ The first hosted run on the moving `ubuntu-latest` alias failed before browser
 tests: its Ubuntu 26.04 image could not install several font dependencies.
 The workflow now pins `ubuntu-24.04`, matching Playwright's supported dependency
 set. That infrastructure fix does not change application or data behavior.
-Hosted CI results are recorded below after completion.
+Hosted CI then passed installation, all **12 model tests**, the production
+build, browser installation and all **26 browser checks** on Ubuntu 24.04:
+[verification run 48643875646](https://github.com/ast-THREE/mazer-ur5e-dashboard/actions/runs/48643875646).
 
 ## Independent review
 
@@ -107,3 +109,17 @@ styling and regression checks described above.
 Review limits: Chromium emulation, not physical devices; the reviewer inspected
 the documented clean-clone result rather than repeating that 26-test run.
 The implementation checks separately execute the full suite from clean clones.
+
+
+## Published handoff
+
+- The existing fork's default `main` branch contains the commerce revision.
+- Its public description now identifies **Alder & Loom Merchant Desk**, fictional
+  e-commerce operations, Mazer/Bootstrap, orders, payments, refunds and stock.
+- The reviewer also signed off infrastructure-only follow-up `0cde5cbf`; no
+  runtime, fixture, generator or test behavior changed after runtime review.
+- CI run `48643875646` passed the complete hosted suite at `0cde5cbf`.
+- Final documentation updates record verified outcomes and do not change the app.
+- Working directory and origin were checked before every commit/push. The
+  separate completed assignment checkout remains unchanged and clean.
+- Owned local preview servers and browser sessions were stopped after QA.
