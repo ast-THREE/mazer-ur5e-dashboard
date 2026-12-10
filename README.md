@@ -21,8 +21,9 @@ Open the local URL Vite prints. To serve the production build, run
 
 ## Try the housekeeping handoff
 
-1. In the **Front Desk Manager** view, find Ananya Rao under **Needs attention**.
-   She is due at 3:00 PM and room 204 needs cleaning.
+1. In the **Front Desk Manager** view, find Ananya Rao under **Needs attention**
+   or follow **3 arrivals at risk** to the arrivals list. She is due at
+   3:00 PM and room 204 needs cleaning.
 2. Choose **Assign cleaning**, select Asha Menon, and confirm the priority task.
    Front Desk shows the assignee immediately.
 3. Change **View as** to **Asha Menon** under Housekeeping. Start cleaning room 204
@@ -37,8 +38,9 @@ moves between staff lists and keeps its due time and progress.
 
 ## Try room service
 
-1. Choose **New request** and select Ishan Shah in room 103. Add two masala chais
-   and a grilled paneer sandwich, and keep the promised time at 3:10 PM IST.
+1. Open **Guest requests**, choose **New request**, and select Ishan Shah in room
+   103. Add two masala chais and a grilled paneer sandwich, and keep the promised
+   time at 3:10 PM IST.
 2. Choose Neha Joshi in **Assign to** and select **Create request**. The request
    appears on **Guest requests** with its items, promised time, and owner.
 3. Change **View as** to **Neha Joshi** under Guest Services. Start the request
@@ -127,4 +129,5 @@ npm run check
 
 The checks cover the sample data, room-service handoff, checkout and turnover,
 task and request ownership, guest lookup, persistence after reload, keyboard
-controls, data-load recovery, and desktop and mobile accessibility.
+focus when returning from a detail dialog, data-load recovery, and desktop and
+mobile accessibility.

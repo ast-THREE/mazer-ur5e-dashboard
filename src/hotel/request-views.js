@@ -26,7 +26,7 @@ function requestPill(request) {
     return pill('done', { label: requestTypes[request.type].completion, icon: 'check2' });
   }
   if (request.status === 'in-progress') return pill('in-progress', { label: 'In progress', icon: 'hourglass-split' });
-  return pill('assigned', { label: 'Open', icon: 'circle' });
+  return pill('assigned', { label: 'Awaiting start', icon: 'clock' });
 }
 
 function requestButton(request, label = request.id) {
@@ -34,8 +34,8 @@ function requestButton(request, label = request.id) {
     aria-label="View request ${e(request.id)}">${e(label)}</button>`;
 }
 
-export function newRequestButton() {
-  return `<button class="btn accent-button page-action" type="button" data-action="request-new">${icon('plus-lg')} New request</button>`;
+function newRequestButton(primary = true) {
+  return `<button class="btn ${primary ? 'accent-button' : 'quiet-button'} page-action" type="button" data-action="request-new">${icon('plus-lg')} New request</button>`;
 }
 
 export function serviceOverview(hotel, requests) {
@@ -43,7 +43,7 @@ export function serviceOverview(hotel, requests) {
   const counts = requestCounts(requests, snapshot);
   const upcoming = orderedRequests(requests.filter(isOpenRequest)).slice(0, 3);
   return `<section class="surface service-overview" aria-labelledby="service-overview-title">
-    ${surfaceHeading('service-overview-title', 'Guest requests', '', pageLink(requestsUrl(), 'View requests'))}
+    ${surfaceHeading('service-overview-title', 'Guest requests', '', newRequestButton(false))}
     <div class="service-summary">
       <a href="${requestsUrl('open')}"><strong>${counts.open}</strong> open</a>
       <a href="${requestsUrl('overdue')}" class="${counts.overdue ? 'service-alert' : ''}"><strong>${counts.overdue}</strong> overdue</a>
@@ -58,6 +58,7 @@ export function serviceOverview(hotel, requests) {
         <time class="${isOverdue(request, snapshot) ? 'service-alert' : ''}" datetime="${e(request.dueAt)}">${timeLabel(request.dueAt)}</time>
       </li>`;
     }).join('') + '</ul>' : '<p class="section-empty">All guest requests are complete.</p>'}
+    <div class="service-footer">${pageLink(requestsUrl(), 'View all requests')}</div>
   </section>`;
 }
 
@@ -75,6 +76,12 @@ function staffAction(request) {
     data-action="${started ? 'request-complete' : 'request-start'}">${label}<span class="visually-hidden"> ${e(request.id)}</span></button>`;
 }
 
+function deskAction(request) {
+  const label = isOpenRequest(request) && !request.staffId ? 'Assign' : 'View';
+  return `<button class="btn quiet-button" type="button" data-action="request-detail" data-request="${e(request.id)}"
+    aria-label="${label} request ${e(request.id)}">${label}</button>`;
+}
+
 function requestCard(hotel, request, staff = false) {
   const stay = hotel.stays.find(entry => entry.id === request.stayId);
   const type = requestTypes[request.type];
@@ -82,7 +89,7 @@ function requestCard(hotel, request, staff = false) {
   return `<article class="request-card${isOverdue(request, hotel.property.snapshot) ? ' request-overdue' : ''}" data-ticket="${e(request.id)}">
     <span class="request-icon request-icon-${request.type}">${icon(type.graphic)}</span>
     <div class="request-card-main">
-      <div class="request-card-heading"><h3>${requestButton(request, type.label)}</h3><span>${e(request.id)}</span></div>
+      <div class="request-card-heading"><h3>${staff ? requestButton(request, type.label) : type.label}</h3><span>${e(request.id)}</span></div>
       <p class="request-card-guest">Room ${e(stay.room)} · ${e(stay.guest)}${stay.checkedOutAt ? ' · Checked out' : ''}</p>
       <p class="request-card-summary">${e(summary)}</p>
       ${staff && request.items.length && request.detail ? '<p class="request-card-note">' + e(request.detail) + '</p>' : ''}
@@ -90,7 +97,7 @@ function requestCard(hotel, request, staff = false) {
     <div class="request-card-due"><span>Promised</span><time datetime="${e(request.dueAt)}">${timeLabel(request.dueAt)}</time>
       ${dueLabel(request, hotel.property.snapshot)}</div>
     <div class="request-card-status">${requestPill(request)}${staff ? '' : '<small>' + e(staffName(hotel, request.staffId)) + '</small>'}</div>
-    ${staff ? staffAction(request) : ''}
+    ${staff ? staffAction(request) : deskAction(request)}
   </article>`;
 }
 

@@ -37,9 +37,10 @@ let session;
 let assigningRoom;
 let checkingOut;
 let viewingRequest;
-let dialogFocus;
 let noticeTimer;
 let route;
+const dialogStack = [];
+let switchingDialogs = false;
 
 function renderNavigation() {
   const staff = hotel.staff.find(member => member.id === session.view);
@@ -121,9 +122,10 @@ function syncNavigation() {
 
 function navigate(hash, { push = false, focusPage = false, focusSelector } = {}) {
   const destination = resolveRoute(hash, hotel, session.view);
-  if (route?.href !== destination.href) {
-    const openDialog = Object.values(modalElements).find(element => element.classList.contains('show'));
-    if (openDialog) Modal.getInstance(openDialog).hide();
+  if (route?.href !== destination.href && dialogStack.length) {
+    const active = dialogStack.at(-1);
+    dialogStack.length = 0;
+    modals[active.name].hide();
   }
   closeMobileNavigation();
   if (window.location.hash !== destination.href) {
@@ -147,34 +149,49 @@ navigationObserver.observe($('#sidebar'), { attributes: true, attributeFilter: [
 window.addEventListener('resize', syncNavigation);
 syncNavigation();
 
-function showDialog(name, trigger) {
-  const current = Object.values(modalElements).find(element => element.classList.contains('show'));
-  const returnFocus = current ? dialogFocus : trigger;
-  if (current) Modal.getInstance(current).hide();
-  dialogFocus = returnFocus;
+function showDialog(name, trigger, refresh) {
+  const parent = dialogStack.at(-1);
+  if (parent) {
+    switchingDialogs = true;
+    modals[parent.name].hide();
+    switchingDialogs = false;
+  }
+  dialogStack.push({ name, trigger, refresh });
   closeMobileNavigation();
+  refresh?.();
   modals[name].show(trigger);
 }
 
-function replacementControl(trigger) {
-  const { action, room, stay, request } = trigger.dataset;
+function replacementControl(trigger, scope) {
+  const { action, room, stay, request } = trigger?.dataset ?? {};
+  if (!action) return null;
   const key = room ? 'room' : stay ? 'stay' : request ? 'request' : '';
   const suffix = key ? `[data-${key}="${CSS.escape(trigger.dataset[key])}"]` : '';
   const container = action === 'assign' && trigger.closest('[data-manager-task]') ? '[data-manager-task] '
     : action === 'assign' && trigger.closest('[data-priority-room]') ? '[data-priority-room] ' : '';
-  return dashboard.querySelector(`${container}[data-action="${CSS.escape(action)}"]${suffix}`)
-    ?? (stay ? dashboard.querySelector(`[data-action="stay"]${suffix}`) : null);
+  return scope.querySelector(`${container}[data-action="${CSS.escape(action)}"]${suffix}:not([hidden])`)
+    ?? (stay ? scope.querySelector(`[data-action="stay"]${suffix}`) : null);
 }
 
-for (const element of Object.values(modalElements)) {
+function visibleControl(control) {
+  return control?.isConnected && !control.closest('[inert]') && control.getClientRects().length > 0;
+}
+
+for (const [name, element] of Object.entries(modalElements)) {
   element.addEventListener('hidden.bs.modal', () => {
-    if (dialogFocus?.isConnected && !dialogFocus.closest('[inert]') && dialogFocus.getClientRects().length) {
-      dialogFocus.focus();
-    } else if (dialogFocus?.dataset.action) {
-      (replacementControl(dialogFocus) ?? $('#page-title')).focus({ preventScroll: true });
-    } else if (dialogFocus?.closest('#sidebar')) $('#nav-toggle').focus();
+    if (switchingDialogs || dialogStack.at(-1)?.name !== name) return;
+    const { trigger } = dialogStack.pop();
+    const parent = dialogStack.at(-1);
+    if (parent) {
+      parent.refresh?.();
+      const dialog = modalElements[parent.name];
+      modals[parent.name].show(parent.trigger);
+      const target = visibleControl(trigger) ? trigger : replacementControl(trigger, dialog);
+      target?.focus({ preventScroll: true });
+    } else if (visibleControl(trigger)) trigger.focus({ preventScroll: true });
+    else if (trigger?.dataset.action) (replacementControl(trigger, dashboard) ?? $('#page-title')).focus({ preventScroll: true });
+    else if (trigger?.closest('#sidebar')) $('#nav-toggle').focus();
     else view.focus();
-    dialogFocus = null;
   });
 }
 
@@ -241,15 +258,16 @@ function openAssignment(roomNumber, trigger) {
 }
 
 function openRoom(roomNumber, trigger) {
-  const room = shift.rooms.find(entry => entry.number === roomNumber);
-  if (!room) return;
-  $('#room-title').textContent = 'Room ' + roomNumber;
-  $('#room-details').innerHTML = roomDetails(shift, room, session.tasks, session.requests);
-  const assign = $('#room-assign');
-  assign.hidden = session.view !== FRONT_DESK || !['dirty', 'cleaning'].includes(roomStatus(room, session.tasks));
-  assign.dataset.room = roomNumber;
-  assign.textContent = session.tasks.some(task => task.room === roomNumber) ? 'Change assignee' : 'Assign cleaning';
-  showDialog('room', trigger);
+  if (!shift.rooms.some(room => room.number === roomNumber)) return;
+  showDialog('room', trigger, () => {
+    const room = shift.rooms.find(entry => entry.number === roomNumber);
+    $('#room-title').textContent = 'Room ' + roomNumber;
+    $('#room-details').innerHTML = roomDetails(shift, room, session.tasks, session.requests);
+    const assign = $('#room-assign');
+    assign.hidden = session.view !== FRONT_DESK || !['dirty', 'cleaning'].includes(roomStatus(room, session.tasks));
+    assign.dataset.room = roomNumber;
+    assign.textContent = session.tasks.some(task => task.room === roomNumber) ? 'Change assignee' : 'Assign cleaning';
+  });
 }
 
 $('#assign-form').addEventListener('submit', event => {
@@ -267,16 +285,17 @@ $('#assign-form').addEventListener('submit', event => {
 });
 
 function openStay(stayId, trigger) {
-  const stay = shift.stays.find(entry => entry.id === stayId);
-  if (!stay) return;
-  $('#stay-title').textContent = stay.guest;
-  $('#stay-details').innerHTML = stayDetails(shift, stay, session.requests);
-  const inHouse = Boolean(stay.checkedInAt && !stay.checkedOutAt);
-  for (const button of [$('#stay-checkout'), $('#stay-new-request')]) {
-    button.hidden = !inHouse;
-    button.dataset.stay = stayId;
-  }
-  showDialog('stay', trigger);
+  if (!shift.stays.some(stay => stay.id === stayId)) return;
+  showDialog('stay', trigger, () => {
+    const stay = shift.stays.find(entry => entry.id === stayId);
+    $('#stay-title').textContent = stay.guest;
+    $('#stay-details').innerHTML = stayDetails(shift, stay, session.requests);
+    const inHouse = Boolean(stay.checkedInAt && !stay.checkedOutAt);
+    for (const button of [$('#stay-checkout'), $('#stay-new-request')]) {
+      button.hidden = !inHouse;
+      button.dataset.stay = stayId;
+    }
+  });
 }
 
 function openCheckout(stayId, trigger) {
@@ -366,8 +385,10 @@ newRequestForm.addEventListener('submit', event => {
     saveAndRender(`Request ${request.id} created.`);
     modals.newRequest.hide();
   } catch (error) {
-    $('#new-request-error').textContent = error.message;
-    $('#new-request-error').hidden = false;
+    const message = $('#new-request-error');
+    message.textContent = error.message;
+    message.hidden = false;
+    message.focus();
   }
 });
 

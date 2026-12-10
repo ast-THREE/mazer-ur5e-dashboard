@@ -3,7 +3,7 @@ import {
   staysForRoom, tasksForStaff,
 } from './model.js';
 import { arrivalFilters, roleUrl, staysUrl, stayViews } from './routes.js';
-import { newRequestButton, requestHistoryForStay, serviceOverview } from './request-views.js';
+import { requestHistoryForStay, serviceOverview } from './request-views.js';
 import {
   countLabel, escapeHtml as e, icon, initials, lookupForm, metric, pageIntro, pageLink, pill, roomButton, shortDateLabel,
   staffIntro, staffName, stayTime, surfaceHeading, timeForShift, timeLabel, viewTabs,
@@ -33,6 +33,7 @@ function arrivalPill(arrival) {
   if (arrival.checkedInAt) return pill('checked-in', { label: 'Checked in', icon: 'check2' });
   if (arrival.atRisk) return pill('risk', { label: 'At risk', icon: 'exclamation-circle' });
   if (arrival.status === 'ready') return pill('ready', rooms.ready);
+  if (arrival.status === 'occupied' || arrival.status === 'out') return pill(arrival.status, rooms[arrival.status]);
   return pill('preparing', { label: 'Preparing', icon: 'hourglass-split' });
 }
 
@@ -169,7 +170,7 @@ function overview(hotel, activeTasks, requests) {
   const readyAssigned = expected.filter(arrival => arrival.status === 'ready').length;
   const remainingDepartures = departures.filter(departure => !departure.checkedOutAt).length;
   const counts = roomCounts(hotel, activeTasks);
-  return `${pageIntro(hotel, 'Shift overview', expected.length ? 'Next arrival at ' + timeLabel(expected[0].arrivalAt) : 'Today’s arrivals have checked in.', newRequestButton())}
+  return `${pageIntro(hotel, 'Shift overview', expected.length ? 'Next arrival at ' + timeLabel(expected[0].arrivalAt) : 'Today’s arrivals have checked in.')}
     <div class="metric-strip" aria-label="Front desk summary">
       ${metric('Arrivals remaining', expected.length, 'suitcase-lg', 'plum', (arrivals.length - expected.length) + ' checked in', staysUrl('arrivals', 'remaining'))}
       ${metric('Departures remaining', remainingDepartures, 'box-arrow-right', 'taupe', (departures.length - remainingDepartures) + ' checked out', staysUrl('departures'))}
@@ -193,6 +194,21 @@ function overview(hotel, activeTasks, requests) {
     </div>`;
 }
 
+function arrivalAction(hotel, arrival) {
+  if (arrival.checkedInAt || !['dirty', 'cleaning'].includes(arrival.status)) return '';
+  const room = e(arrival.room.number);
+  const label = arrival.task ? 'Reassign' : 'Assign cleaning';
+  return `${arrival.task ? '<small class="stay-owner">' + e(staffName(hotel, arrival.task.staffId)) + '</small>' : ''}
+    <button class="btn quiet-button stay-row-action" type="button" data-action="assign" data-room="${room}"
+      aria-label="${label} for room ${room}">${label}</button>`;
+}
+
+function departureAction(stay) {
+  return stay.checkedInAt && !stay.checkedOutAt
+    ? `<button class="btn quiet-button stay-row-action" type="button" data-action="checkout" data-stay="${e(stay.id)}"
+        aria-label="Check out ${e(stay.guest)}">Check out</button>` : '';
+}
+
 function guestRows(rows) {
   return rows.map(stay => `<tr role="row">
     <td role="cell" class="arrival-time">${stay.when}${stay.timeNote ? '<small>' + stay.timeNote + '</small>' : ''}</td>
@@ -201,9 +217,7 @@ function guestRows(rows) {
         aria-label="View stay for ${e(stay.guest)}">${e(stay.guest)}</button>
         <small>${e(stay.id)} · ${countLabel(stay.guests, 'guest')}</small></div></td>
     <td role="cell" class="arrival-room">${roomButton(stay.room, e(stay.room))}</td>
-    <td role="cell" class="arrival-state"><div class="stay-state-stack">${stay.state}${stay.canCheckOut
-      ? `<button class="btn quiet-button checkout-button" type="button" data-action="checkout" data-stay="${e(stay.id)}"
-        aria-label="Check out ${e(stay.guest)}">Check out</button>` : ''}</div></td>
+    <td role="cell" class="arrival-state"><div class="stay-state-stack">${stay.state}${stay.action ?? ''}</div></td>
   </tr>`).join('');
 }
 
@@ -219,10 +233,10 @@ function staysPage(hotel, activeTasks, route) {
     || (route.filter === 'next' && arrivalSoon(arrival)) || (route.filter === 'remaining' && !arrival.checkedInAt));
   const rowsByTab = {
     arrivals: visibleArrivals.map(arrival => ({ ...arrival, room: arrival.room.number,
-      when: timeLabel(arrival.arrivalAt), state: arrivalPill(arrival) })),
+      when: timeLabel(arrival.arrivalAt), state: arrivalPill(arrival), action: arrivalAction(hotel, arrival) })),
     departures: departures.map(stay => ({ ...stay, when: timeLabel(stay.checkoutAt),
       timeNote: stay.checkedOutAt ? 'Left ' + timeLabel(stay.checkedOutAt) : '', state: departurePill(stay),
-      canCheckOut: Boolean(stay.checkedInAt && !stay.checkedOutAt) })),
+      action: departureAction(stay) })),
     'in-house': inHouse.map(stay => {
       const dueToday = sameHotelDay(stay.checkoutAt, snapshot);
       return { ...stay, when: dueToday ? 'Today' : shortDateLabel(stay.checkoutAt), timeNote: timeLabel(stay.checkoutAt),

@@ -24,7 +24,7 @@ export const arrivalFilters = [
 
 export const requestFilters = [
   { id: 'all', label: 'All requests' },
-  { id: 'open', label: 'Open' },
+  { id: 'open', label: 'Outstanding' },
   { id: 'in-progress', label: 'In progress' },
   { id: 'overdue', label: 'Overdue' },
   { id: 'completed', label: 'Completed' },

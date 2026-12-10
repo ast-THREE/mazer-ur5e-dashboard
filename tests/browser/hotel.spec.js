@@ -31,7 +31,14 @@ async function assignRoom(page, name) {
 test('an urgent arrival becomes a staff task and completing it updates the desk', async ({ page }) => {
   await openDesk(page);
   await expect(page.getByRole('link', { name: /Rooms ready now/ }).locator('strong')).toHaveText('20');
-  await assignRoom(page, 'Asha Menon');
+  await page.getByRole('link', { name: '3 arrivals at risk' }).click();
+  const arrival = page.getByRole('row').filter({ hasText: 'Ananya Rao' });
+  await arrival.getByRole('button', { name: 'Assign cleaning for room 204' }).press('Enter');
+  const assignment = page.getByRole('dialog', { name: 'Assign housekeeping' });
+  await assignment.getByRole('radio', { name: /Asha Menon/ }).check();
+  await assignment.getByRole('button', { name: 'Assign task' }).click();
+  await expect(arrival.getByText('Asha Menon')).toBeVisible();
+  await expect(arrival.getByRole('button', { name: 'Reassign for room 204' })).toBeFocused();
   await page.getByLabel('View as').selectOption('asha');
   await expect(page.getByRole('heading', { name: 'My tasks' })).toBeVisible();
   const task = page.locator('[data-staff-task="204"]');
@@ -128,20 +135,28 @@ test('Front Desk logs room service and Guest Services delivers it back to the st
   await page.getByRole('button', { name: 'Search', exact: true }).click();
   await expect(page.getByRole('table', { name: 'In house' }).locator('tbody tr')).toHaveCount(1);
   await page.getByRole('button', { name: 'View stay for Ishan Shah' }).click();
-  await page.getByRole('dialog', { name: 'Ishan Shah' }).getByRole('button', { name: 'New request' }).click();
+  const stay = page.getByRole('dialog', { name: 'Ishan Shah' });
+  const newRequest = stay.getByRole('button', { name: 'New request' });
+  await newRequest.click();
   const form = page.getByRole('dialog', { name: 'New guest request' });
+  await form.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await expect(stay).toBeVisible();
+  await expect(newRequest).toBeFocused();
+  await newRequest.click();
   await expect(form.getByLabel('Room and guest')).toHaveValue('MH-4421');
   await form.getByRole('button', { name: 'Create request' }).click();
   await expect(form.getByRole('alert')).toContainText('Add at least one menu item');
+  await expect(form.getByRole('alert')).toBeFocused();
   await form.getByLabel('Masala chai quantity').fill('2');
   await form.getByLabel('Grilled paneer sandwich quantity').fill('1');
   await form.getByLabel('Order note (optional)').fill('Sugar on the side.');
   await expect(form.locator('#request-menu-total')).toHaveText('₹485');
   await form.getByRole('button', { name: 'Create request' }).click();
-  await expect(form).toBeHidden();
+  await expect(stay.getByRole('button', { name: 'View request GR-107' })).toBeVisible();
+  await stay.getByRole('button', { name: 'Done' }).click();
 
   await openSection(page, 'Guest requests');
-  await page.getByRole('button', { name: 'View request GR-107' }).click();
+  await page.getByRole('button', { name: 'Assign request GR-107' }).click();
   const detail = page.getByRole('dialog', { name: 'Room service' });
   await expect(detail.getByText('Sugar on the side.')).toBeVisible();
   await detail.getByLabel('Assign to').selectOption('neha');
@@ -162,17 +177,33 @@ test('Front Desk logs room service and Guest Services delivers it back to the st
   await page.getByLabel('View as').selectOption('front-desk');
   await openSection(page, 'Room board');
   await page.getByRole('button', { name: 'Room 103, Occupied' }).click();
-  await expect(page.getByRole('region', { name: 'Guest request history' }).getByText('Delivered')).toBeVisible();
+  const room = page.getByRole('dialog', { name: 'Room 103' });
+  await expect(room.getByRole('region', { name: 'Guest request history' }).getByText('Delivered')).toBeVisible();
+  const history = room.getByRole('button', { name: 'View request GR-107' });
+  await history.click();
+  await detail.getByRole('button', { name: 'Done' }).click();
+  await expect(history).toBeFocused();
 });
 
 test('checkout updates occupancy and supports a new routine housekeeping assignment', async ({ page }) => {
   await openDesk(page);
   await page.getByRole('link', { name: /Departures remaining/ }).click();
-  await page.getByRole('button', { name: 'Check out Vikram Sethi' }).click();
+  await page.getByRole('button', { name: 'View stay for Vikram Sethi' }).click();
+  const stay = page.getByRole('dialog', { name: 'Vikram Sethi' });
+  await stay.getByRole('button', { name: 'Check out', exact: true }).click();
   const checkout = page.getByRole('dialog', { name: 'Confirm checkout' });
   await expect(checkout.getByText('Vikram Sethi · Room 310')).toBeVisible();
-  await checkout.getByRole('button', { name: 'Confirm checkout' }).click();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Shift overview' })).toBeVisible();
+  await expect(stay).toBeHidden();
   await expect(checkout).toBeHidden();
+  await page.getByRole('link', { name: /Departures remaining/ }).click();
+  await page.getByRole('button', { name: 'View stay for Vikram Sethi' }).click();
+  await stay.getByRole('button', { name: 'Check out', exact: true }).click();
+  await checkout.getByRole('button', { name: 'Confirm checkout' }).click();
+  await expect(stay.getByText('2:40 PM', { exact: true })).toBeVisible();
+  await expect(stay.getByRole('button', { name: 'Check out', exact: true })).toBeHidden();
+  await stay.getByRole('button', { name: 'Done' }).click();
   await expect(page.getByRole('row').filter({ hasText: 'Vikram Sethi' })).toContainText('Checked out');
   await expect(page.getByRole('link', { name: 'In house 11' })).toBeVisible();
 
@@ -185,6 +216,7 @@ test('checkout updates occupancy and supports a new routine housekeeping assignm
   await expect(assignment.getByText('Routine room turnover')).toBeVisible();
   await assignment.getByRole('radio', { name: /Asha Menon/ }).check();
   await assignment.getByRole('button', { name: 'Assign task' }).click();
+  await expect(room.getByText('Asha Menon', { exact: true })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Room 310, Needs cleaning' })).toBeVisible();
   await page.getByLabel('View as').selectOption('asha');
