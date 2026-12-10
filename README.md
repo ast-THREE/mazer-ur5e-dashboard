@@ -5,6 +5,8 @@ Pune. Front Desk manages guest requests, checkouts, room readiness, and
 housekeeping assignments. Housekeeping and Guest Services each have a work
 queue in the same app.
 
+[Open the live Morrow House demo](https://ast-three.github.io/mazer-ur5e-dashboard/)
+
 ## Start
 
 Use Node.js 22.12+ in the 22.x line or Node.js 24+, with npm.
