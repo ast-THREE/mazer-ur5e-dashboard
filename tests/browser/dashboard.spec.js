@@ -196,6 +196,11 @@ test('reload preserves choices; HTTP and schema errors recover without stale dat
   await page.getByRole('button',{name:'Reload data',exact:true}).click();
   await expect(page.locator('#load-error')).toBeVisible();
   await expect(page.locator('#dashboard')).not.toBeVisible();
+  for (const theme of ['light','dark']) {
+    if(theme==='dark') await page.getByRole('button',{name:'Switch to dark theme'}).click();
+    await settled(page);
+    expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
+  }
   await page.unroute('**/commerce-data.json');
   await page.getByRole('button',{name:'Try again'}).click();
   await expect(page.locator('#dashboard')).toBeVisible();
@@ -216,6 +221,11 @@ test('empty orders show zero money and activity, with inventory kept as a separa
   await expect(page.locator('#metric-customers')).toHaveText('0');
   await expect(page.locator('#table-summary')).toHaveText('0 matching orders');
   await expect(page.locator('.inventory-item')).toHaveCount(5);
+  for (const theme of ['light','dark']) {
+    if(theme==='dark') await page.getByRole('button',{name:'Switch to dark theme'}).click();
+    await settled(page);
+    expect((await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze()).violations).toEqual([]);
+  }
 });
 
 test('narrow mobile navigation traps focus, closes by Escape and restores after sources',async({page},info)=>{

@@ -170,6 +170,10 @@ h1 { font-size: 1.85rem; letter-spacing: -.65px; line-height: 1.25; margin-botto
 .page-footer { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 10px; color: var(--muted); padding: 24px 0; margin-top: 9px; font-size: .75rem; }
 .footer-divider { margin: 0 5px; color: var(--line); }
 .load-status { display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 280px; color: var(--muted); }
+#load-error { color: var(--ink); background: var(--surface); border: 1px solid #b24a59; border-left: 4px solid #b24a59; }
+#load-error .btn-outline-danger { color: #fff; background: #9b2f40; border-color: #9b2f40; }
+#load-error .btn-outline-danger:is(:hover, :focus-visible, :active) { color: #fff; background: #7d2332; border-color: #7d2332; }
+#empty-dataset { color: var(--ink); background: var(--blue-soft); border: 1px solid var(--line); }
 .modal-content { border: 1px solid var(--line); border-radius: 12px; }
 .modal-header, .modal-footer { border-color: var(--line); padding: 18px 24px; }
 .modal-body { padding: 24px; font-size: .9rem; line-height: 1.7; }

@@ -37,7 +37,8 @@ physical-device claim.
   **1440 × 1000** and mobile **390 × 844**. The mobile navigation case also uses
   **320 × 812**; additional viewport-fit checks cover 320, 768 and 1440 pixels.
 - Axe scans: no WCAG 2 A/AA or WCAG 2.1 AA violations detected in the inspected
-  initial dashboard, both modals and keyboard-focused download control, in
+  initial dashboard, both modals, keyboard-focused download control, and
+  HTTP-error/empty-order states, in
   light/dark themes at desktop/mobile widths.
 - No uncaught browser page errors in the tested flows.
 - Dependency audit: no reported vulnerabilities at installation.
@@ -56,14 +57,27 @@ persistence. [QA inventory](qa-plan.md) maps the controls to checks.
 
 The screenshot set is regenerated for the commerce workflow. Visual inspection
 covers the overview, order table, inventory, channels, product ranking,
-representative payment/refund details, both themes and narrow-screen navigation.
+representative payment/refund details, both themes, narrow-screen navigation,
+and recovery/empty states. Inherited alert styles were corrected after visual
+inspection, and four affected browser cases with additional light/dark axe
+scans passed.
 The order table intentionally scrolls horizontally on small screens. Scrollable
 regions are labeled and keyboard-focusable. Initial automated page-width checks
 found no page-level horizontal overflow.
 
 ## Clean checkout
 
-Pending final clean-checkout reproduction and published-default-branch checks.
+An independent Git clone of committed candidate `d4b94f23` was created at
+`/tmp/alder-loom-clean-d4b94f23`, with no node_modules or uncommitted source.
+`npm ci`, all **12 model tests**, the production build and all **26 browser
+checks** passed. The documented development server also served the joined
+commerce data correctly from that clone. Four affected cases were repeated
+successfully after the subsequent error/empty styling improvement.
+
+A separate static HTTP server mounted the build at `/merchant/`; JSON and all
+assets loaded without failed requests, with the expected order count and net
+cash. Theme switching also worked when localStorage was unavailable.
+The published-default-branch reproduction is recorded at handoff.
 
 ## Independent review
 
