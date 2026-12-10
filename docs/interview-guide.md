@@ -76,6 +76,14 @@ The tests wait for modal focus, which is applied when the show transition ends,
 instead of relying on arbitrary sleeps. Theme scans wait for animations to
 settle; the actual final colors also satisfy contrast checks.
 
+Independent review extended the checks beyond the initial dashboard. It found
+that mobile navigation hid the Sources opener before Bootstrap could restore
+focus; the fix returns focus to the visible navigation trigger. It also found
+modal-only contrast/link issues and an event timeline that could not be focused
+for keyboard scrolling. The modal body now has a labeled tab stop, and the
+browser suite scans both modals in both themes and exercises PageDown scrolling.
+A second review also checked the outline download button while keyboard-focused; its focus style now has the same white-on-blue contrast as hover. This is why passing a scan on the initial screen does not validate every control state.
+
 ## What I would add for production
 
 A typed versioned API, server-side validation and authorization, meaningful

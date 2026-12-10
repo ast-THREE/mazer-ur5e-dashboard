@@ -158,6 +158,7 @@ test('sources modal and keyboard paths work on desktop and mobile', async ({ pag
 
 
 test('both modals pass accessibility checks in both themes and the timeline scrolls by keyboard', async ({ page }, info) => {
+  test.setTimeout(60000);
   for (const theme of ['light', 'dark']) {
     if (theme === 'dark') await page.getByRole('button', {name:'Switch to dark theme'}).click();
     if (info.project.name === 'mobile') {
@@ -168,6 +169,12 @@ test('both modals pass accessibility checks in both themes and the timeline scro
     await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
     const sourceResult = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
     expect(sourceResult.violations).toEqual([]);
+    for (let step = 0; step < 4; step++) await page.keyboard.press('Tab');
+    await expect(page.getByRole('link', {name:'Download JSON'})).toBeFocused();
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+    const focusedResult = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+    expect(focusedResult.violations).toEqual([]);
+    await page.screenshot({path:`artifacts/screenshots/source-${info.project.name}-${theme}-keyboard.png`});
     if (theme === 'dark') await page.keyboard.press('Escape');
     else await page.getByRole('button', {name:'Done',exact:true}).click();
     await expect(page.locator('#source-modal')).not.toBeVisible();

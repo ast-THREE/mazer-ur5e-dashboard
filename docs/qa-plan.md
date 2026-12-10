@@ -11,7 +11,7 @@ independent GitHub fork, clear commits, and reproducible documentation.
 | Order log | Search product/reason, combine scenario/status filters, sort both ways, paginate and reset | Dense table and no-results state |
 | Attempt identity | Completed order and replay rejection stay separate; details use only the selected attempt | Completed and rejected details modals |
 | Export | Download current filtered set, including rows beyond current page; proper CSV escaping | Success feedback and downloaded file |
-| Bootstrap modals | Open, scroll, close by button and Escape; restore focus | Sources and order details, in both themes; modal axe scans and keyboard-scrolling region |
+| Bootstrap modals | Open, scroll, close by button and Escape; restore focus | Sources and order details, in both themes; modal axe scans, keyboard-focused download button and keyboard-scrolling region |
 | Responsive sidebar | Open, trap Tab, close by button/backdrop/Escape, follow link, resize to desktop | 390px and 320px navigation states |
 | Themes | Light → dark → light, persist on reload, readable chart labels | Desktop and mobile, both themes |
 | Data lifecycle | Loading, fetch failure, malformed schema, retry, empty dataset, reload | Error and empty states |
