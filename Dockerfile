@@ -1,11 +1,12 @@
-FROM node:16 AS frontend
+FROM node:22-alpine AS frontend
 
 WORKDIR /frontend
 COPY package*.json /frontend/
-RUN npm install
+RUN npm ci
 
 COPY . /frontend
-RUN npm run dev
+RUN npm run build
 
-FROM nginx:latest
+FROM nginx:alpine
 COPY --from=frontend /frontend/dist/ /usr/share/nginx/html
+EXPOSE 80

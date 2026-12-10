@@ -2,8 +2,7 @@
 .DS_Store
 /node_modules
 
-# ignore code scanning from package-lock
-package-lock.json
+# npm's lockfile is tracked for reproducible assessment setup.
 
 dist.zip
 .yarn/*
@@ -12,3 +11,8 @@ dist.zip
 .pnp.*
 dist/*
 template.zip
+
+test-results/
+playwright-report/
+.DS_Store
+.env*

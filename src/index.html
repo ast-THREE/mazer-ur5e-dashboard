@@ -1,324 +1,76 @@
-{% set title = 'Dashboard' %}
-{% set filename = 'index.html' %}
-
-{% extends 'src/layouts/master.html' %}
-
-{% block styles %}
-<link rel="stylesheet" href="/assets/scss/iconly.scss">
-{% endblock %}
-
-{% block content %}
-<div class="page-heading">
-    <h3>Profile Statistics</h3>
-</div> 
-<div class="page-content"> 
-    <section class="row">
-        <div class="col-12 col-lg-9">
-            <div class="row">
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon purple mb-2">
-                                        <i class="iconly-boldShow"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Profile Views</h6>
-                                    <h6 class="font-extrabold mb-0">112.000</h6>
-                                </div>
-                            </div> 
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card"> 
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon blue mb-2">
-                                        <i class="iconly-boldProfile"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Followers</h6>
-                                    <h6 class="font-extrabold mb-0">183.000</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon green mb-2">
-                                        <i class="iconly-boldAdd-User"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Following</h6>
-                                    <h6 class="font-extrabold mb-0">80.000</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon red mb-2">
-                                        <i class="iconly-boldBookmark"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Saved Post</h6>
-                                    <h6 class="font-extrabold mb-0">112</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Profile Visit</h4>
-                        </div>
-                        <div class="card-body">
-                            <div id="chart-profile-visit"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12 col-xl-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Profile Visit</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-primary" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">Europe</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">862</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-europe"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-success" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">America</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">375</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-america"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-success" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">India</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">625</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-india"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-danger" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">Indonesia</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">1025</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-indonesia"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-xl-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Latest Comments</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-lg">
-                                    <thead>
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Comment</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/5.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Si Cantik</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">Congratulations on your graduation!</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/2.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Si Ganteng</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">Wow amazing design! Can you make another tutorial for
-                                                    this design?</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/8.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Singh Eknoor</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">What a stunning design! You are so talented and creative!</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/3.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Rani Jhadav</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">I love your design! It’s so beautiful and unique! How did you learn to do this?</p>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!doctype html>
+<html lang="en" data-bs-theme="light">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="A Mazer Bootstrap 5 dashboard for reviewing recorded UR5e retail-cell simulation orders and placement verification." />
+    <meta name="color-scheme" content="light dark" />
+    <title>Retail cell overview · Cellops</title>
+    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <script>
+      try { document.documentElement.dataset.bsTheme = localStorage.getItem('cellops-theme') || 'light'; } catch {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to dashboard</a>
+    <div id="app">
+      <aside id="sidebar" aria-label="Main navigation">
+        <div class="sidebar-wrapper">
+          <div class="brand-row">
+            <a class="brand" href="#overview" aria-label="Cellops overview"><span class="brand-mark"><i class="bi bi-boxes" aria-hidden="true"></i></span><span>cell<span class="brand-light">ops</span><small>RETAIL ROBOTICS</small></span></a>
+            <button class="icon-button sidebar-hide mobile-only" aria-label="Close navigation"><i class="bi bi-x-lg" aria-hidden="true"></i></button>
+          </div>
+          <div class="workspace-selector"><span class="workspace-icon"><i class="bi bi-robot" aria-hidden="true"></i></span><span><strong>UR5e retail cell</strong><small>Wipro · Front-end assessment</small></span></div>
+          <nav class="sidebar-menu">
+            <p class="nav-label">WORKSPACE</p>
+            <ul class="menu">
+              <li class="sidebar-item active"><a class="sidebar-link" href="#overview" aria-current="page"><i class="bi bi-grid-1x2" aria-hidden="true"></i><span>Overview</span></a></li>
+              <li class="sidebar-item"><a class="sidebar-link" href="#orders"><i class="bi bi-inboxes" aria-hidden="true"></i><span>Order history</span><span class="nav-count" id="nav-count">—</span></a></li>
+              <li class="sidebar-item"><a class="sidebar-link" href="#quality"><i class="bi bi-bullseye" aria-hidden="true"></i><span>Placement quality</span></a></li>
+            </ul>
+            <p class="nav-label nav-label-second">RESOURCES</p>
+            <ul class="menu">
+              <li class="sidebar-item"><button class="sidebar-link" data-bs-toggle="modal" data-bs-target="#source-modal"><i class="bi bi-database" aria-hidden="true"></i><span>Sources &amp; method</span></button></li>
+              <li class="sidebar-item"><a class="sidebar-link" href="https://github.com/ast-THREE/mazer-ur5e-dashboard#readme" target="_blank" rel="noreferrer"><i class="bi bi-journal-code" aria-hidden="true"></i><span>Project documentation</span><i class="bi bi-box-arrow-up-right external-icon" aria-hidden="true"></i></a></li>
+            </ul>
+          </nav>
+          <div class="sidebar-bottom"><div class="recording-card"><span class="recording-label"><i class="bi bi-collection-play" aria-hidden="true"></i> A recorded view</span><p>Real simulation results.<br />A little more perspective.</p><button data-bs-toggle="modal" data-bs-target="#source-modal">Explore the dataset <i class="bi bi-database" aria-hidden="true"></i></button></div><div class="mazer-credit">Built on <a href="https://github.com/zuramai/mazer" target="_blank" rel="noreferrer">Mazer</a><span>Task 03</span></div></div>
         </div>
-        <div class="col-12 col-lg-3">
-            <div class="card">
-                <div class="card-body py-4 px-4">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar avatar-xl">
-                            <img src="assets/static/images/faces/1.jpg" alt="Face 1">
-                        </div>
-                        <div class="ms-3 name">
-                            <h5 class="font-bold">John Duck</h5>
-                            <h6 class="text-muted mb-0">@johnducky</h6>
-                        </div>
-                    </div>
-                </div>
+      </aside>
+      <div id="main">
+        <header class="topbar">
+          <div class="topbar-path"><button class="icon-button burger-btn mobile-only" aria-label="Open navigation" aria-expanded="false" aria-controls="sidebar"><i class="bi bi-list" aria-hidden="true"></i></button><span>Workspace</span><span class="path-divider">/</span><strong>Retail cell</strong></div>
+          <div class="topbar-actions"><span class="environment-label"><i class="bi bi-code-square" aria-hidden="true"></i> Simulation workspace</span><button class="icon-button" id="theme-toggle" aria-label="Switch to dark theme" aria-pressed="false"><i class="bi bi-moon" aria-hidden="true"></i></button><span class="topbar-separator"></span><span class="profile-avatar" aria-label="Assessment workspace">AT</span></div>
+        </header>
+        <main id="main-content" class="content" tabindex="-1">
+          <section id="overview" class="page-intro" aria-labelledby="page-title"><div><div class="eyebrow">OPERATIONS / OVERVIEW</div><h1 id="page-title">Retail cell overview</h1><p>From the first observation to the final placement.</p></div><div class="intro-actions"><span class="recorded-date" id="recorded-date"><i class="bi bi-calendar3" aria-hidden="true"></i> Recorded dataset</span><button id="refresh-button" class="btn btn-primary"><i class="bi bi-arrow-clockwise" aria-hidden="true"></i> Reload data</button></div></section>
+          <div class="dataset-notice"><i class="bi bi-info-circle" aria-hidden="true"></i><span><strong>Recorded simulation.</strong> Reviewing verified Gazebo runs, not live robot telemetry.</span><button class="notice-link" data-bs-toggle="modal" data-bs-target="#source-modal">About this data</button></div>
+          <div id="load-status" class="load-status" role="status"><span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Loading recorded orders…</div>
+          <div id="load-error" class="alert alert-danger" role="alert" hidden><h2 class="h5">We couldn’t load the recordings</h2><p id="error-message"></p><button class="btn btn-outline-danger" id="retry-button">Try again</button></div>
+          <noscript><div class="alert alert-warning">Enable JavaScript to load the local JSON dataset and dashboard controls.</div></noscript>
+          <div id="dashboard" hidden>
+            <p class="metric-scope">ACROSS ALL RECORDINGS <span id="loaded-label"></span></p>
+            <section class="row g-3 metric-row" aria-label="Recorded verification summary">
+              <div class="col-6 col-xl-3"><article class="card metric-card"><div class="metric-top"><span>Verified scenarios</span><span class="metric-icon blue"><i class="bi bi-check2-square" aria-hidden="true"></i></span></div><div class="metric-number" id="metric-scenarios">—</div><p>Recorded verification passes</p></article></div>
+              <div class="col-6 col-xl-3"><article class="card metric-card"><div class="metric-top"><span>Completed orders</span><span class="metric-icon teal"><i class="bi bi-inbox" aria-hidden="true"></i></span></div><div class="metric-number" id="metric-orders">—</div><p>Across recorded scenarios</p></article></div>
+              <div class="col-6 col-xl-3"><article class="card metric-card"><div class="metric-top"><span>Cartons placed</span><span class="metric-icon amber"><i class="bi bi-box-seam" aria-hidden="true"></i></span></div><div class="metric-number" id="metric-items">—</div><p id="metric-products">Recorded placements</p></article></div>
+              <div class="col-6 col-xl-3"><article class="card metric-card"><div class="metric-top"><span>Mean placement error</span><span class="metric-icon violet"><i class="bi bi-bullseye" aria-hidden="true"></i></span></div><div class="metric-number" id="metric-error">—</div><p>3D center error · recorded samples</p></article></div>
+            </section>
+            <div id="empty-dataset" class="alert alert-info" hidden>No recordings are available in this dataset. Add scenario records to data.json and reload.</div>
+            <div class="analytics-grid">
+              <section class="card execution-card" aria-labelledby="execution-title"><div class="card-heading"><div><h2 id="execution-title">Order execution</h2><p>Completed placements over simulated time</p></div><span class="subtle-badge"><i class="bi bi-clock-history" aria-hidden="true"></i> Recorded</span></div><div class="scenario-toolbar"><div class="scenario-tabs" id="scenario-tabs" role="group" aria-label="Choose recorded scenario"></div><span id="execution-total" class="execution-total"></span></div><div class="chart-wrap"><canvas id="execution-chart" role="img" aria-label="Recorded cumulative placements"></canvas></div><div class="chart-caption"><span class="chart-key"></span><span id="chart-summary"></span></div><div class="scenario-description"><i class="bi bi-signpost-split" aria-hidden="true"></i><span id="scenario-description"></span></div><details class="chart-data"><summary>View chart data</summary><div class="table-responsive"><table class="table table-sm"><caption>Selected scenario: placements since first successful order acceptance</caption><thead><tr><th scope="col">Elapsed sim time</th><th scope="col">Product</th><th scope="col">Total placed</th></tr></thead><tbody id="chart-data-body"></tbody></table></div></details></section>
+              <section class="card cell-card" aria-labelledby="cell-title"><div class="card-heading"><div><h2 id="cell-title">Inside the workcell</h2><p>The reference simulation</p></div><i class="bi bi-bounding-box" aria-hidden="true"></i></div><div class="cell-image"><img src="./cell.png" alt="Recorded Gazebo view of the UR5e robot beside a retail shelf, camera stand and collection tray" width="1920" height="1080" /><span>GAZEBO · REFERENCE CAPTURE</span></div><div class="cell-specs"><div><span>Robot</span><strong>Universal Robots UR5e</strong></div><div><span>Perception</span><strong>Fixed RGB-D camera</strong></div><div><span>End effector</span><strong>Simulated suction cup</strong></div></div><div class="cell-footnote"><i class="bi bi-camera" aria-hidden="true"></i> Reference image, not a live camera feed</div></section>
             </div>
-            <div class="card">
-                <div class="card-header">
-                    <h4>Recent Messages</h4>
-                </div>
-                <div class="card-content pb-4">
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/4.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">Hank Schrader</h5>
-                            <h6 class="text-muted mb-0">@johnducky</h6>
-                        </div>
-                    </div>
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/5.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">Dean Winchester</h5>
-                            <h6 class="text-muted mb-0">@imdean</h6>
-                        </div>
-                    </div>
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/1.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">John Dodol</h5>
-                            <h6 class="text-muted mb-0">@dodoljohn</h6>
-                        </div>
-                    </div>
-                    <div class="px-4">
-                        <button class='btn btn-block btn-xl btn-outline-primary font-bold mt-3'>Start Conversation</button>
-                    </div>
-                </div>
-            </div> 
-            <div class="card">
-                <div class="card-header">
-                    <h4>Visitors Profile</h4>
-                </div>
-                <div class="card-body">
-                    <div id="chart-visitors-profile"></div>
-                </div>
-            </div>
-        </div>
-    </section>
-</div>
-{% endblock %}
-{% block js %}
-<!-- Need: Apexcharts -->
-<script src="assets/extensions/apexcharts/apexcharts.min.js"></script>
-<script src="assets/static/js/pages/dashboard.js"></script>
-{% endblock %}
+            <section id="orders" class="card orders-card" aria-labelledby="orders-title"><div class="card-heading"><div><h2 id="orders-title">Recorded order log <span id="order-count" class="count-pill"></span></h2><p>Completed orders, stopped runs, and rejected requests</p></div><button id="export-button" class="btn btn-outline-secondary"><i class="bi bi-download" aria-hidden="true"></i> Export CSV</button></div><div class="table-controls"><div class="search-field"><i class="bi bi-search" aria-hidden="true"></i><label class="visually-hidden" for="order-search">Search orders, products or reasons</label><input id="order-search" class="form-control" type="search" placeholder="Search orders, products, reasons…" autocomplete="off" /></div><div class="table-filters"><label class="visually-hidden" for="scenario-filter">Filter orders by scenario</label><select id="scenario-filter" class="form-select"><option value="all">All scenarios</option></select><label class="visually-hidden" for="status-filter">Filter orders by status</label><select id="status-filter" class="form-select"><option value="all">All statuses</option><option value="completed">Completed</option><option value="stopped">Stopped</option><option value="rejected">Rejected</option><option value="incomplete">Incomplete</option></select></div></div><p class="table-scroll-hint">Scroll the table horizontally to see all columns.</p><div class="table-responsive order-table-scroll" role="region" aria-label="Recorded order table. Scroll horizontally for more columns." tabindex="0"><table class="table order-table"><caption class="visually-hidden">Recorded order attempts, including separate replay rejections. Open details to see the correlated events.</caption><thead><tr><th scope="col"><button class="table-sort" id="sort-orders" aria-label="Sort orders oldest first">Order / request <i class="bi bi-sort-down" aria-hidden="true"></i></button></th><th scope="col">Scenario</th><th scope="col">Products</th><th scope="col">Status</th><th scope="col">Duration <span class="table-unit">(sim)</span></th><th scope="col"><span class="visually-hidden">Details</span></th></tr></thead><tbody id="orders-body"></tbody></table></div><div class="table-footer"><p id="table-summary" role="status" aria-live="polite"></p><div class="pagination-controls"><button class="icon-button" id="previous-page" aria-label="Previous order page"><i class="bi bi-chevron-left" aria-hidden="true"></i></button><span id="page-label"></span><button class="icon-button" id="next-page" aria-label="Next order page"><i class="bi bi-chevron-right" aria-hidden="true"></i></button></div></div></section>
+            <div class="detail-grid"><section id="quality" class="card quality-card" aria-labelledby="quality-title"><div class="card-heading"><div><h2 id="quality-title">Placement quality</h2><p>Measured 3D center error · <span id="quality-scenario"></span></p></div><span class="subtle-badge" id="quality-result"></span></div><div id="quality-rows"></div><div class="quality-scale"><span>0 mm</span><span id="quality-limit"></span></div><p class="quality-note">Measured from independent Gazebo poses after release. Bars share the verification limit as their scale.</p></section><section class="card checks-card" aria-labelledby="checks-title"><div class="card-heading"><div><h2 id="checks-title">Verification context</h2><p>What these recordings establish</p></div><i class="bi bi-shield-check" aria-hidden="true"></i></div><ul><li><span class="check-icon"><i class="bi bi-check2" aria-hidden="true"></i></span><div><strong>Transport was measured</strong><p>Lift and MoveIt attachment are checked during the carry.</p></div></li><li><span class="check-icon"><i class="bi bi-check2" aria-hidden="true"></i></span><div><strong>Rejections are expected outcomes</strong><p>Busy, replay, and invalid-product checks stay in the log.</p></div></li><li><span class="context-icon"><i class="bi bi-info-circle" aria-hidden="true"></i></span><div><strong>Three known layouts, one simulated cell</strong><p>These results don’t estimate real-world robot reliability.</p></div></li></ul></section></div>
+          </div>
+          <footer class="page-footer"><span>Cellops · Task 3 front-end assessment</span><span>Bootstrap 5 &amp; <a href="https://github.com/zuramai/mazer" target="_blank" rel="noreferrer">Mazer</a> <span class="footer-divider">/</span> MIT licensed</span></footer>
+        </main>
+      </div>
+    </div>
+    <div class="modal fade" id="source-modal" tabindex="-1" aria-labelledby="source-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="source-title">Sources &amp; method</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close sources"></button></div><div class="modal-body"><span class="subtle-badge">RECORDED SIMULATION DATA</span><h3 class="h5 mt-4">An explicit assessment assumption</h3><p id="source-assumption">No separate layout or dataset was supplied. The UR5e retail cell is the assessment theme.</p><h3 class="h5">Traceable, local JSON</h3><p>The three scenario objects in <a href="./data.json" target="_blank" rel="noreferrer">data.json</a> are unchanged copies of nominal.json, shifted.json, and split.json from UR5e commit <code>c368d59</code>. The product labels and colors are presentation metadata; all metrics come from the recordings.</p><p><a href="https://github.com/ast-THREE/ur5e-retail-pick-and-place/tree/c368d59dc379f4cb49813c257afad15641a225b0/artifacts/orders" target="_blank" rel="noreferrer">Browse the pinned simulation records</a></p><h3 class="h5">How to read the dashboard</h3><ul><li>Summary cards cover all scenarios, regardless of chart selection or table filters.</li><li>The chart begins at the first successful order’s acceptance and ends at the last completion. Time is simulated seconds, not wall time.</li><li>Each rejection is a separate request row. A replay rejection never overwrites a completed order.</li><li>Placement error is the recorded Euclidean distance between expected and measured carton centers. The mean weights each of the nine placements equally.</li><li>Reload fetches the local file again. It does not connect to ROS or send robot commands.</li></ul><p class="mb-0">The reference workcell image is also from the pinned UR5e commit. These known simulation layouts are evidence of specific checks, not a hardware performance or reliability claim.</p></div><div class="modal-footer"><a class="btn btn-outline-primary" href="./data.json" download="ur5e-recorded-data.json"><i class="bi bi-download" aria-hidden="true"></i> Download JSON</a><button class="btn btn-primary" data-bs-dismiss="modal">Done</button></div></div></div></div>
+    <div class="modal fade" id="details-modal" tabindex="-1" aria-labelledby="details-title" aria-hidden="true"><div class="modal-dialog modal-dialog-centered modal-lg modal-dialog-scrollable"><div class="modal-content"><div class="modal-header"><h2 class="modal-title fs-5" id="details-title">Order details</h2><button class="btn-close" data-bs-dismiss="modal" aria-label="Close order details"></button></div><div class="modal-body" id="details-body"></div><div class="modal-footer"><button class="btn btn-primary" data-bs-dismiss="modal">Close details</button></div></div></div></div>
+    <div class="toast-container position-fixed bottom-0 end-0 p-3"><div id="feedback-toast" class="toast" role="status" aria-live="polite" aria-atomic="true"><div class="toast-body" id="toast-message"></div></div></div>
+    <script type="module" src="./retail/app.js"></script>
+  </body>
+</html>

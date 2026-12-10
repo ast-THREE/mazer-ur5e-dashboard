@@ -280,7 +280,9 @@ window.Sidebar = Sidebar
 
 if (sidebarEl) {
   // initialize
-  const sidebar = new window.Sidebar(sidebarEl)
+  // Expose the existing instance so the assessment can add keyboard handling
+  // without registering Mazer's click/resize listeners a second time.
+  window.mazerSidebar = new window.Sidebar(sidebarEl)
 }
 
 // NOTE use this to reinitialize sidebar with recalculate height
