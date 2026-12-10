@@ -120,6 +120,77 @@ test('the room board retains its floor filter and explains a same-day turnover',
   await expect(room).toBeFocused();
 });
 
+test('Front Desk logs room service and Guest Services delivers it back to the stay', async ({ page }) => {
+  await openDesk(page);
+  await openSection(page, 'Stays');
+  await page.getByRole('link', { name: 'In house 12' }).click();
+  await page.getByRole('searchbox', { name: 'Find a guest, room or booking' }).fill('Room 103');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await expect(page.getByRole('table', { name: 'In house' }).locator('tbody tr')).toHaveCount(1);
+  await page.getByRole('button', { name: 'View stay for Ishan Shah' }).click();
+  await page.getByRole('dialog', { name: 'Ishan Shah' }).getByRole('button', { name: 'New request' }).click();
+  const form = page.getByRole('dialog', { name: 'New guest request' });
+  await expect(form.getByLabel('Room and guest')).toHaveValue('MH-4421');
+  await form.getByRole('button', { name: 'Create request' }).click();
+  await expect(form.getByRole('alert')).toContainText('Add at least one menu item');
+  await form.getByLabel('Masala chai quantity').fill('2');
+  await form.getByLabel('Grilled paneer sandwich quantity').fill('1');
+  await form.getByLabel('Order note (optional)').fill('Sugar on the side.');
+  await expect(form.locator('#request-menu-total')).toHaveText('₹485');
+  await form.getByRole('button', { name: 'Create request' }).click();
+  await expect(form).toBeHidden();
+
+  await openSection(page, 'Guest requests');
+  await page.getByRole('button', { name: 'View request GR-107' }).click();
+  const detail = page.getByRole('dialog', { name: 'Room service' });
+  await expect(detail.getByText('Sugar on the side.')).toBeVisible();
+  await detail.getByLabel('Assign to').selectOption('neha');
+  await detail.getByRole('button', { name: 'Save assignment' }).click();
+  await expect(detail.getByText('Assigned to Neha Joshi')).toBeVisible();
+  await detail.getByRole('button', { name: 'Done' }).click();
+  await page.getByLabel('View as').selectOption('neha');
+  const ticket = page.locator('[data-ticket="GR-107"]');
+  await expect(ticket.getByText('2 × Masala chai, 1 × Grilled paneer sandwich')).toBeVisible();
+  await ticket.getByRole('button', { name: /Start request/ }).click();
+  await expect(ticket.getByText('In progress', { exact: true })).toBeVisible();
+  await ticket.getByRole('button', { name: /Mark delivered/ }).click();
+  await expect(ticket).toHaveCount(0);
+  await page.getByRole('link', { name: 'Completed 3' }).click();
+  await page.reload();
+  await expect(ticket.getByText('Delivered', { exact: true })).toBeVisible();
+
+  await page.getByLabel('View as').selectOption('front-desk');
+  await openSection(page, 'Room board');
+  await page.getByRole('button', { name: 'Room 103, Occupied' }).click();
+  await expect(page.getByRole('region', { name: 'Guest request history' }).getByText('Delivered')).toBeVisible();
+});
+
+test('checkout updates occupancy and supports a new routine housekeeping assignment', async ({ page }) => {
+  await openDesk(page);
+  await page.getByRole('link', { name: /Departures remaining/ }).click();
+  await page.getByRole('button', { name: 'Check out Vikram Sethi' }).click();
+  const checkout = page.getByRole('dialog', { name: 'Confirm checkout' });
+  await expect(checkout.getByText('Vikram Sethi · Room 310')).toBeVisible();
+  await checkout.getByRole('button', { name: 'Confirm checkout' }).click();
+  await expect(checkout).toBeHidden();
+  await expect(page.getByRole('row').filter({ hasText: 'Vikram Sethi' })).toContainText('Checked out');
+  await expect(page.getByRole('link', { name: 'In house 11' })).toBeVisible();
+
+  await openSection(page, 'Room board');
+  await page.getByRole('button', { name: 'Room 310, Needs cleaning' }).click();
+  const room = page.getByRole('dialog', { name: 'Room 310' });
+  await expect(room.getByText('2:40 PM · Vikram Sethi')).toBeVisible();
+  await room.getByRole('button', { name: 'Assign cleaning' }).click();
+  const assignment = page.getByRole('dialog', { name: 'Assign housekeeping' });
+  await expect(assignment.getByText('Routine room turnover')).toBeVisible();
+  await assignment.getByRole('radio', { name: /Asha Menon/ }).check();
+  await assignment.getByRole('button', { name: 'Assign task' }).click();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Room 310, Needs cleaning' })).toBeVisible();
+  await page.getByLabel('View as').selectOption('asha');
+  await expect(page.getByRole('heading', { name: 'Clean room 310' })).toBeVisible();
+});
+
 test('loading errors offer retry and successful retry shows the desk', async ({ page }) => {
   await page.route('**/hotel.json', route => route.fulfill({ status: 503, body: 'unavailable' }), { times: 1 });
   await page.goto('/');
@@ -136,10 +207,15 @@ test('the hotel screens and assignment dialog pass accessibility checks', async 
   await expect(page.getByRole('dialog')).toBeVisible();
   expect((await check()).violations).toEqual([]);
   await page.keyboard.press('Escape');
-  for (const name of ['Stays', 'Room board', 'Housekeeping']) {
+  for (const name of ['Stays', 'Room board', 'Housekeeping', 'Guest requests']) {
     await openSection(page, name);
     expect((await check()).violations).toEqual([]);
   }
+  await page.getByRole('button', { name: 'New request' }).click();
+  expect((await check()).violations).toEqual([]);
+  await page.keyboard.press('Escape');
+  await page.getByLabel('View as').selectOption('neha');
+  expect((await check()).violations).toEqual([]);
   await page.getByLabel('View as').selectOption('asha');
   expect((await check()).violations).toEqual([]);
 });
@@ -148,7 +224,8 @@ test('each screen fits narrow and wide viewports', async ({ page }, info) => {
   const widths = info.project.name === 'mobile' ? [320, 390, 768] : [1200, 1440];
   const screens = [
     ['overview', 'Shift overview'], ['stays/departures', 'Stays'], ['rooms', 'Room board'],
-    ['housekeeping', 'Housekeeping'], ['my-tasks/riya', 'My tasks'],
+    ['housekeeping', 'Housekeeping'], ['my-tasks/riya', 'My tasks'], ['requests', 'Guest requests'],
+    ['my-requests/neha', 'My requests'],
   ];
   for (const [route, heading] of screens) {
     await page.goto('/#/' + route);

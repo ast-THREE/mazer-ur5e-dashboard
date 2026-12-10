@@ -1,21 +1,13 @@
 import {
-  arrivalsAtDesk, departuresAtDesk, inHouseAtDesk, isOnShift, roomCounts, roomStatus, sameHotelDay,
+  arrivalsAtDesk, departuresAtDesk, inHouseAtDesk, isHousekeeper, isOnShift, roomCounts, roomStatus, sameHotelDay,
   staysForRoom, tasksForStaff,
 } from './model.js';
 import { arrivalFilters, roleUrl, staysUrl, stayViews } from './routes.js';
-
-const zone = 'Asia/Kolkata';
-const clock = new Intl.DateTimeFormat('en-US', { timeZone: zone, hour: 'numeric', minute: '2-digit' });
-const day = new Intl.DateTimeFormat('en-GB', { timeZone: zone, weekday: 'long', day: 'numeric', month: 'long' });
-const shortDay = new Intl.DateTimeFormat('en-GB', { timeZone: zone, day: 'numeric', month: 'short' });
-
-export const timeLabel = value => clock.format(new Date(value));
-export const dateLabel = value => day.format(new Date(value));
-export const icon = name => '<i class="bi bi-' + name + '" aria-hidden="true"></i>';
-export const escapeHtml = value => String(value).replace(/[&<>"']/g, char => ({
-  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
-})[char]);
-const e = escapeHtml;
+import { newRequestButton, requestHistoryForStay, serviceOverview } from './request-views.js';
+import {
+  countLabel, escapeHtml as e, icon, initials, lookupForm, metric, pageIntro, pageLink, pill, roomButton, shortDateLabel,
+  staffIntro, staffName, stayTime, surfaceHeading, timeForShift, timeLabel, viewTabs,
+} from './ui.js';
 
 const rooms = {
   ready: { label: 'Ready', icon: 'check2-circle' },
@@ -30,64 +22,11 @@ const tasks = {
   done: { label: 'Completed', icon: 'check2-circle' },
 };
 
-export function staffName(hotel, id) {
-  return hotel.staff.find(staff => staff.id === id)?.name ?? 'Unassigned';
-}
-
-function pill(status, info) {
-  return '<span class="status-pill status-' + status + '">' + icon(info.icon) + e(info.label) + '</span>';
-}
-
-function initials(name) {
-  return name.trim().split(/\s+/).slice(0, 2).map(part => part[0]).join('');
-}
-
 function timeUntil(minutes) {
   const rounded = Math.round(minutes);
   if (rounded < 0) return Math.abs(rounded) + ' min overdue';
   if (rounded === 0) return 'Due now';
   return 'In ' + rounded + ' min';
-}
-
-function countLabel(count, singular, plural = singular + 's') {
-  return count + ' ' + (count === 1 ? singular : plural);
-}
-
-function stayTime(value, snapshot) {
-  return sameHotelDay(value, snapshot) ? timeLabel(value) : shortDay.format(new Date(value)) + ' · ' + timeLabel(value);
-}
-
-function timeForShift(value) {
-  return timeLabel('2000-01-01T' + value + ':00+05:30');
-}
-
-function pageIntro(hotel, title, note = '') {
-  const { snapshot } = hotel.property;
-  return `<div class="page-intro"><div>
-    <p class="shift-date">${icon('calendar3')} ${dateLabel(snapshot)} <span>·</span> ${timeLabel(snapshot)} IST</p>
-    <h1 id="page-title" tabindex="-1">${title}</h1>${note ? '<p class="intro-note">' + note + '</p>' : ''}
-  </div></div>`;
-}
-
-function metric(label, value, graphic, tone, note = '', href = '') {
-  const content = `<span class="metric-icon">${icon(graphic)}</span>
-    <div><h2>${label}</h2><strong>${value}</strong>${note ? '<p>' + note + '</p>' : ''}</div>`;
-  return href
-    ? `<a class="metric-tile metric-link metric-${tone}" href="${href}">${content}${icon('arrow-up-right')}</a>`
-    : `<article class="metric-tile metric-${tone}">${content}</article>`;
-}
-
-function surfaceHeading(id, title, detail = '', end = '') {
-  return `<div class="surface-heading"><div><h2 id="${id}">${title}</h2>${detail ? '<p>' + detail + '</p>' : ''}</div>${end}</div>`;
-}
-
-function pageLink(href, label) {
-  return `<a class="page-link-inline" href="${href}">${label}${icon('arrow-right')}</a>`;
-}
-
-function roomButton(room, label) {
-  return `<button class="text-button room-reference" type="button" data-action="room" data-room="${e(room)}"
-    aria-label="Room ${e(room)} details">${label ?? 'Room ' + e(room)}</button>`;
 }
 
 function arrivalPill(arrival) {
@@ -203,14 +142,34 @@ function handoverNotes(hotel) {
   </section>`;
 }
 
-function overview(hotel, activeTasks) {
+function deskFollowUp(hotel) {
+  const bags = hotel.luggage.reduce((total, entry) => total + entry.pieces, 0);
+  return `<section class="surface desk-follow-up" aria-labelledby="desk-follow-up-title">
+    ${surfaceHeading('desk-follow-up-title', 'Front desk follow-up', '', icon('journal-check'))}
+    <div class="follow-up-groups">
+      <section aria-label="Luggage storage"><h3>${icon('luggage')} Luggage held <span>${countLabel(bags, 'bag')}</span></h3>
+        <ul>${hotel.luggage.map(entry => {
+          const stay = hotel.stays.find(stay => stay.id === entry.stayId);
+          return `<li><strong>${e(stay.guest)} · ${e(entry.tag)}</strong>
+            <span>${countLabel(entry.pieces, 'bag')} · ${e(entry.location)} · Collect at ${timeLabel(entry.collectAt)}</span></li>`;
+        }).join('') || '<li>No bags being held.</li>'}</ul>
+      </section>
+      <section aria-label="Maintenance watch"><h3>${icon('tools')} Maintenance watch</h3>
+        <ul>${hotel.maintenance.map(entry => `<li><strong>${roomButton(entry.room)} · ${e(entry.work)}</strong>
+          <span>${e(entry.owner)} · Review at ${timeLabel(entry.reviewAt)}</span></li>`).join('') || '<li>No maintenance follow-up.</li>'}</ul>
+      </section>
+    </div>
+  </section>`;
+}
+
+function overview(hotel, activeTasks, requests) {
   const arrivals = arrivalsAtDesk(hotel, activeTasks);
   const departures = departuresAtDesk(hotel);
   const expected = arrivals.filter(arrival => !arrival.checkedInAt);
   const readyAssigned = expected.filter(arrival => arrival.status === 'ready').length;
   const remainingDepartures = departures.filter(departure => !departure.checkedOutAt).length;
   const counts = roomCounts(hotel, activeTasks);
-  return `${pageIntro(hotel, 'Shift overview', expected.length ? 'Next arrival at ' + timeLabel(expected[0].arrivalAt) : 'Today’s arrivals have checked in.')}
+  return `${pageIntro(hotel, 'Shift overview', expected.length ? 'Next arrival at ' + timeLabel(expected[0].arrivalAt) : 'Today’s arrivals have checked in.', newRequestButton())}
     <div class="metric-strip" aria-label="Front desk summary">
       ${metric('Arrivals remaining', expected.length, 'suitcase-lg', 'plum', (arrivals.length - expected.length) + ' checked in', staysUrl('arrivals', 'remaining'))}
       ${metric('Departures remaining', remainingDepartures, 'box-arrow-right', 'taupe', (departures.length - remainingDepartures) + ' checked out', staysUrl('departures'))}
@@ -224,27 +183,27 @@ function overview(hotel, activeTasks) {
       </div>
       <div class="overview-main">
         ${upcomingMovement(hotel, arrivals, departures)}
+        ${serviceOverview(hotel, requests)}
         <section class="surface" aria-labelledby="overview-rooms-title">
           ${surfaceHeading('overview-rooms-title', 'Room readiness', '', pageLink('#/rooms', 'Room board'))}
           ${statusSummary(hotel, activeTasks)}
         </section>
+        ${deskFollowUp(hotel)}
       </div>
     </div>`;
-}
-
-function viewTabs(items, label) {
-  return `<nav class="view-tabs" aria-label="${label}">${items.map(item =>
-    `<a href="${item.href}"${item.active ? ' aria-current="page"' : ''}>
-      ${item.label} <span>${item.count}</span></a>`).join('')}</nav>`;
 }
 
 function guestRows(rows) {
   return rows.map(stay => `<tr role="row">
     <td role="cell" class="arrival-time">${stay.when}${stay.timeNote ? '<small>' + stay.timeNote + '</small>' : ''}</td>
     <td role="cell" class="guest-cell"><span class="guest-initials" aria-hidden="true">${e(initials(stay.guest))}</span>
-      <div><strong>${e(stay.guest)}</strong><small>${e(stay.id)} · ${countLabel(stay.guests, 'guest')}</small></div></td>
+      <div><button class="text-button guest-name" type="button" data-action="stay" data-stay="${e(stay.id)}"
+        aria-label="View stay for ${e(stay.guest)}">${e(stay.guest)}</button>
+        <small>${e(stay.id)} · ${countLabel(stay.guests, 'guest')}</small></div></td>
     <td role="cell" class="arrival-room">${roomButton(stay.room, e(stay.room))}</td>
-    <td role="cell" class="arrival-state">${stay.state}</td>
+    <td role="cell" class="arrival-state"><div class="stay-state-stack">${stay.state}${stay.canCheckOut
+      ? `<button class="btn quiet-button checkout-button" type="button" data-action="checkout" data-stay="${e(stay.id)}"
+        aria-label="Check out ${e(stay.guest)}">Check out</button>` : ''}</div></td>
   </tr>`).join('');
 }
 
@@ -254,7 +213,7 @@ function staysPage(hotel, activeTasks, route) {
   const inHouse = inHouseAtDesk(hotel);
   const snapshot = hotel.property.snapshot;
   const counts = { arrivals: arrivals.length, departures: departures.length, 'in-house': inHouse.length };
-  const tabs = stayViews.map(view => ({ ...view, href: staysUrl(view.id), active: route.tab === view.id, count: counts[view.id] }));
+  const tabs = stayViews.map(view => ({ ...view, href: staysUrl(view.id, 'all', route.search), active: route.tab === view.id, count: counts[view.id] }));
   const visibleArrivals = arrivals.filter(arrival =>
     route.filter === 'all' || (route.filter === 'risk' && arrival.atRisk)
     || (route.filter === 'next' && arrivalSoon(arrival)) || (route.filter === 'remaining' && !arrival.checkedInAt));
@@ -262,15 +221,18 @@ function staysPage(hotel, activeTasks, route) {
     arrivals: visibleArrivals.map(arrival => ({ ...arrival, room: arrival.room.number,
       when: timeLabel(arrival.arrivalAt), state: arrivalPill(arrival) })),
     departures: departures.map(stay => ({ ...stay, when: timeLabel(stay.checkoutAt),
-      timeNote: stay.checkedOutAt ? 'Left ' + timeLabel(stay.checkedOutAt) : '', state: departurePill(stay) })),
+      timeNote: stay.checkedOutAt ? 'Left ' + timeLabel(stay.checkedOutAt) : '', state: departurePill(stay),
+      canCheckOut: Boolean(stay.checkedInAt && !stay.checkedOutAt) })),
     'in-house': inHouse.map(stay => {
       const dueToday = sameHotelDay(stay.checkoutAt, snapshot);
-      return { ...stay, when: dueToday ? 'Today' : shortDay.format(new Date(stay.checkoutAt)), timeNote: timeLabel(stay.checkoutAt),
+      return { ...stay, when: dueToday ? 'Today' : shortDateLabel(stay.checkoutAt), timeNote: timeLabel(stay.checkoutAt),
         state: dueToday ? departurePill({ ...stay, overdue: Date.parse(stay.checkoutAt) < Date.parse(snapshot) })
           : pill('occupied', { label: 'Staying', icon: 'person' }) };
     }),
   };
-  const rows = rowsByTab[route.tab];
+  const query = route.search.toLowerCase();
+  const rows = rowsByTab[route.tab].filter(stay =>
+    [stay.guest, stay.id, 'Room ' + stay.room].join(' ').toLowerCase().includes(query));
   const nouns = { arrivals: 'arrival', departures: 'departure', 'in-house': 'stay' };
   return `${pageIntro(hotel, 'Stays')}
     <section class="surface stay-panel" aria-labelledby="stay-list-title">
@@ -278,8 +240,9 @@ function staysPage(hotel, activeTasks, route) {
       ${viewTabs(tabs, 'Stay views')}
       <div class="section-toolbar">
         ${route.tab === 'arrivals' ? `<nav class="filter-group" aria-label="Filter arrivals">${arrivalFilters.map(filter =>
-          `<a class="filter-button" href="${staysUrl('arrivals', filter.id)}"
+          `<a class="filter-button" href="${staysUrl('arrivals', filter.id, route.search)}"
             ${route.filter === filter.id ? ' aria-current="page"' : ''}>${filter.label}</a>`).join('')}</nav>` : ''}
+        ${lookupForm('stays', route.search, 'Find a guest, room or booking', staysUrl(route.tab, route.filter), 'Guest, room or booking')}
         <p role="status">${countLabel(rows.length, nouns[route.tab])}</p>
       </div>
       ${rows.length ? `<table class="table arrival-table" role="table" aria-labelledby="stay-list-title">
@@ -318,12 +281,13 @@ function roomBoard(hotel, activeTasks, floor) {
     </div>`;
 }
 
-export function roomDetails(hotel, room, activeTasks) {
+export function roomDetails(hotel, room, activeTasks, requests) {
   const snapshot = hotel.property.snapshot;
   const status = roomStatus(room, activeTasks);
   const { previous, current, next } = staysForRoom(hotel, room.number);
   const task = activeTasks.find(entry => entry.room === room.number);
   const estimate = status === 'cleaning' ? room.readyAt : null;
+  const maintenance = hotel.maintenance.find(entry => entry.room === room.number);
   const delay = estimate && next ? Math.ceil((Date.parse(estimate) - Date.parse(next.arrivalAt)) / 60_000) : 0;
   return `<dl class="room-details">
     <div><dt>Room type</dt><dd>${e(room.type)} · Floor ${room.floor}</dd></div>
@@ -334,19 +298,38 @@ export function roomDetails(hotel, room, activeTasks) {
     ${next ? `<div><dt>Next arrival</dt><dd>${e(next.guest)} · ${stayTime(next.arrivalAt, snapshot)}</dd></div>` : ''}
     ${estimate ? `<div><dt>Cleaning estimate</dt><dd>${stayTime(estimate, snapshot)}</dd></div>` : ''}
     ${task ? `<div><dt>Housekeeper</dt><dd>${e(staffName(hotel, task.staffId))}</dd></div>` : ''}
+    ${maintenance ? `<div><dt>Maintenance</dt><dd>${e(maintenance.work)} · ${e(maintenance.owner)}<br />Review at ${timeLabel(maintenance.reviewAt)}</dd></div>` : ''}
     ${room.note ? `<div><dt>Room note</dt><dd>${e(room.note)}</dd></div>` : ''}
-  </dl>${delay > 0 ? `<p class="room-delay">${icon('exclamation-circle')} Cleaning is estimated to finish ${delay} min after arrival.</p>` : ''}`;
+  </dl>${delay > 0 ? `<p class="room-delay">${icon('exclamation-circle')} Cleaning is estimated to finish ${delay} min after arrival.</p>` : ''}
+  ${requestHistoryForStay(requests, [previous, current, next].filter(Boolean))}`;
+}
+
+export function stayDetails(hotel, stay, requests) {
+  const { snapshot } = hotel.property;
+  const note = hotel.stayNotes.find(entry => entry.stayId === stay.id);
+  const luggage = hotel.luggage.filter(entry => entry.stayId === stay.id);
+  const state = stay.checkedOutAt ? departurePill(stay) : stay.checkedInAt
+    ? pill('checked-in', { label: 'In house', icon: 'person' }) : pill('assigned', { label: 'Expected', icon: 'clock' });
+  return `<div class="request-detail-head"><div><strong>Room ${e(stay.room)} · ${countLabel(stay.guests, 'guest')}</strong>
+    <small>${e(stay.id)}${note ? ' · ' + e(note.source) : ''}</small></div>${state}</div>
+    <dl class="room-details">
+      <div><dt>${stay.checkedInAt ? 'Checked in' : 'Expected arrival'}</dt><dd>${stayTime(stay.checkedInAt ?? stay.arrivalAt, snapshot)}</dd></div>
+      <div><dt>${stay.checkedOutAt ? 'Checked out' : 'Checkout due'}</dt><dd>${stayTime(stay.checkedOutAt ?? stay.checkoutAt, snapshot)}</dd></div>
+      ${note ? '<div><dt>Stay note</dt><dd>' + e(note.note) + '</dd></div>' : ''}
+      ${luggage.map(entry => `<div><dt>Luggage held</dt><dd>${e(entry.tag)} · ${countLabel(entry.pieces, 'bag')} · Collect at ${timeLabel(entry.collectAt)}</dd></div>`).join('')}
+    </dl>${requestHistoryForStay(requests, [stay])}`;
 }
 
 function housekeeping(hotel, activeTasks) {
   const snapshot = hotel.property.snapshot;
-  const onShift = hotel.staff.filter(staff => isOnShift(staff, snapshot)).length;
+  const housekeepers = hotel.staff.filter(isHousekeeper);
+  const onShift = housekeepers.filter(staff => isOnShift(staff, snapshot)).length;
   const ordered = [...activeTasks].sort((a, b) => Number(b.priority) - Number(a.priority) || Date.parse(a.due) - Date.parse(b.due));
   return `${pageIntro(hotel, 'Housekeeping')}
     <div class="page-stack">
       <section class="surface" aria-labelledby="roster-title">
         ${surfaceHeading('roster-title', 'Staff roster', countLabel(onShift, 'housekeeper') + ' on shift', icon('people'))}
-        <div class="staff-roster">${hotel.staff.map(staff => {
+        <div class="staff-roster">${housekeepers.map(staff => {
           const assigned = tasksForStaff(activeTasks, staff.id);
           const active = assigned.filter(task => task.status === 'in-progress').length;
           const done = assigned.filter(task => task.status === 'done').length;
@@ -383,11 +366,11 @@ function housekeeping(hotel, activeTasks) {
     </div>`;
 }
 
-export function managerView(hotel, activeTasks, route) {
+export function managerView(hotel, activeTasks, route, requests) {
   if (route.page === 'stays') return staysPage(hotel, activeTasks, route);
   if (route.page === 'rooms') return roomBoard(hotel, activeTasks, route.floor);
   if (route.page === 'housekeeping') return housekeeping(hotel, activeTasks);
-  return overview(hotel, activeTasks);
+  return overview(hotel, activeTasks, requests);
 }
 
 function staffCard(hotel, task) {
@@ -419,11 +402,8 @@ export function staffView(hotel, activeTasks, route) {
   const completed = route.tab === 'completed';
   const showing = completed ? done : open;
   const tabs = [{ id: 'open', label: 'Open', count: open.length }, { id: 'completed', label: 'Completed', count: done.length }]
-    .map(tab => ({ ...tab, active: tab.id === route.tab, href: roleUrl(staff.id, tab.id) }));
-  return `<div class="page-intro staff-intro"><div>
-    <p class="shift-date">${icon('clock')} Shift ${timeForShift(staff.shiftStart)} – ${timeForShift(staff.shiftEnd)} IST</p>
-    <h1 id="page-title" tabindex="-1">My tasks</h1><p class="intro-note">${e(staff.name)} · ${e(staff.role)}</p>
-    </div><span class="staff-avatar" aria-hidden="true">${e(staff.initials)}</span></div>
+    .map(tab => ({ ...tab, active: tab.id === route.tab, href: roleUrl(staff, tab.id) }));
+  return `${staffIntro(staff, 'My tasks')}
     <div class="metric-strip staff-metrics" aria-label="Housekeeping summary">
       ${metric('Open tasks', open.length, 'clipboard-check', 'plum')}
       ${metric('Priority tasks', open.filter(task => task.priority).length, 'exclamation-circle', 'rust')}

@@ -2,9 +2,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
-  arrivalsAtDesk, assignCleaning, departuresAtDesk, inHouseAtDesk, restoreSession, roomCounts,
+  arrivalsAtDesk, assignCleaning, departuresAtDesk, hotelAfterCheckouts, inHouseAtDesk, recordCheckout, restoreSession, roomCounts,
   staysForRoom, tasksForStaff, updateCleaning, validateHotel,
 } from '../src/hotel/model.js';
+import { advanceRequest, assignRequest, createRequest, requestCounts } from '../src/hotel/requests.js';
 
 const hotel = validateHotel(JSON.parse(readFileSync(new URL('../src/static/hotel.json', import.meta.url), 'utf8')));
 
@@ -62,7 +63,43 @@ test('finishing the assigned task changes the room and arrival status', () => {
   assert.equal(arrivalsAtDesk(hotel, completed).find(arrival => arrival.room.number === '204').status, 'ready');
   assert.equal(arrivalsAtDesk(hotel, completed).filter(arrival => arrival.atRisk).length, 2);
   assert.equal(roomCounts(hotel, completed).ready, 21);
-  assert.throws(() => assignCleaning(hotel, completed, '204', 'riya', true), /cannot|does not have/);
+  assert.throws(() => assignCleaning(hotel, completed, '204', 'riya', true), /does not need a cleaning assignment/);
+});
+
+test('checkout updates the stay, inventory, and routine cleaning after a reload', () => {
+  const checkouts = recordCheckout(hotel, [], 'MH-4401');
+  const shift = hotelAfterCheckouts(hotel, checkouts);
+  assert.equal(departuresAtDesk(shift).find(stay => stay.id === 'MH-4401').checkedOutAt, hotel.property.snapshot);
+  assert.equal(inHouseAtDesk(shift).length, 11);
+  assert.equal(roomCounts(shift, hotel.tasks).dirty, 6);
+  assert.equal(staysForRoom(shift, '310').previous.guest, 'Vikram Sethi');
+  assert.throws(() => recordCheckout(hotel, checkouts, 'MH-4401'), /no longer in house/);
+  const tasks = assignCleaning(shift, hotel.tasks, '310', 'asha', false);
+  assert.equal(tasks.find(task => task.room === '310').due, '2026-12-11T10:10:00.000Z');
+  assert.throws(() => assignCleaning(shift, hotel.tasks, '310', 'neha', false), /housekeeping staff/);
+  const restored = restoreSession(hotel, { snapshot: hotel.property.snapshot, version: hotel.version, view: 'asha', checkouts, tasks });
+  assert.deepEqual(restored.checkouts, checkouts);
+  assert.deepEqual(restored.tasks, tasks);
+});
+
+test('room service validates orders and records an assigned delivery against the stay', () => {
+  const input = { stayId: 'MH-4421', type: 'room-service', channel: 'phone', clock: '15:10', detail: 'Sugar on the side.',
+    items: [{ menuId: 'masala-chai', quantity: 2 }], staffId: null };
+  assert.throws(() => createRequest(hotel, hotel.requests, { ...input, items: [] }), /at least one menu item/);
+  assert.throws(() => createRequest(hotel, hotel.requests, { ...input, stayId: 'MH-4425' }), /currently in house/);
+  assert.throws(() => createRequest(hotel, hotel.requests, { ...input, clock: '14:39' }), /current shift time/);
+  const request = createRequest(hotel, hotel.requests, input);
+  const pending = [...hotel.requests, request];
+  assert.throws(() => advanceRequest(hotel, pending, request.id, 'neha', 'started'), /assigned to another/);
+  const assigned = assignRequest(hotel, pending, request.id, 'neha');
+  const started = advanceRequest(hotel, assigned, request.id, 'neha', 'started');
+  const delivered = advanceRequest(hotel, started, request.id, 'neha', 'completed');
+  assert.equal(requestCounts(delivered, hotel.property.snapshot).open, 4);
+  const restored = restoreSession(hotel, { snapshot: hotel.property.snapshot, version: hotel.version, view: 'neha', requests: delivered, tasks: hotel.tasks });
+  const result = restored.requests.find(entry => entry.id === request.id);
+  assert.equal(result.stayId, 'MH-4421');
+  assert.equal(result.status, 'completed');
+  assert.deepEqual(result.history.map(event => event.action), ['created', 'assigned', 'started', 'completed']);
 });
 
 test('browser session restores the correct staff view and rejects stale task data', () => {

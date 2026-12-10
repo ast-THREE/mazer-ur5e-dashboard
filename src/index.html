@@ -88,8 +88,97 @@
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close room details"></button>
           </div>
           <div class="modal-body" id="room-details"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Done</button>
+            <button type="button" class="btn accent-button" id="room-assign" data-action="assign" hidden>Assign cleaning</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="new-request-modal" tabindex="-1" aria-labelledby="new-request-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+        <form class="modal-content hotel-dialog" id="request-form">
+          <div class="modal-header">
+            <h2 id="new-request-title" class="modal-title">New guest request</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close new request"></button>
+          </div>
+          <div class="modal-body">
+            <div class="request-form-fields">
+              <label for="request-stay">Room and guest<select class="form-select" id="request-stay" name="stay" required></select></label>
+              <label for="request-type">Request type<select class="form-select" id="request-type" name="type" required></select></label>
+              <label for="request-channel">Received via<select class="form-select" id="request-channel" name="channel">
+                <option value="phone">Room phone</option><option value="front-desk">Front desk</option>
+              </select></label>
+              <label for="request-clock">Promised by (IST)<input class="form-control" id="request-clock" name="clock" type="time" required /></label>
+              <label for="request-assignee">Assign to<select class="form-select" id="request-assignee" name="owner"></select></label>
+            </div>
+            <fieldset class="request-menu" id="request-menu">
+              <legend>Room-service menu</legend>
+              <ul id="request-menu-choices"></ul>
+              <p class="menu-total"><strong id="menu-total-label">Menu total</strong><output id="request-menu-total" aria-labelledby="menu-total-label"></output></p>
+            </fieldset>
+            <label class="request-notes" for="request-notes"><span id="request-notes-label">Order note</span>
+              <textarea class="form-control" id="request-notes" name="detail" maxlength="240" rows="2"></textarea>
+            </label>
+            <p class="action-error" id="new-request-error" role="alert" hidden></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn accent-button">Create request</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="request-modal" tabindex="-1" aria-labelledby="request-detail-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content hotel-dialog">
+          <div class="modal-header">
+            <h2 id="request-detail-title" class="modal-title">Guest request</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close request details"></button>
+          </div>
+          <div class="modal-body" id="request-details"></div>
           <div class="modal-footer"><button type="button" class="btn quiet-button" data-bs-dismiss="modal">Done</button></div>
         </div>
+      </div>
+    </div>
+
+    <div class="modal" id="stay-modal" tabindex="-1" aria-labelledby="stay-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content hotel-dialog">
+          <div class="modal-header">
+            <h2 id="stay-title" class="modal-title">Stay details</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close stay details"></button>
+          </div>
+          <div class="modal-body" id="stay-details"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Done</button>
+            <button type="button" class="btn quiet-button" id="stay-checkout" data-action="checkout" hidden>Check out</button>
+            <button type="button" class="btn accent-button" id="stay-new-request" data-action="request-new" hidden>New request</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="checkout-modal" tabindex="-1" aria-labelledby="checkout-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <form class="modal-content hotel-dialog" id="checkout-form">
+          <div class="modal-header">
+            <h2 id="checkout-title" class="modal-title">Confirm checkout</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close checkout"></button>
+          </div>
+          <div class="modal-body">
+            <p id="checkout-guest" class="checkout-guest"></p>
+            <p>Checkout marks the guest as departed and moves the room to <strong>Needs cleaning</strong>.</p>
+            <p id="checkout-open-requests" class="room-delay" hidden></p>
+            <p class="action-error" id="checkout-error" role="alert" hidden></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn accent-button">Confirm checkout</button>
+          </div>
+        </form>
       </div>
     </div>
 
@@ -100,7 +189,7 @@
             <h2 id="reset-title" class="modal-title">Reset demo data?</h2>
             <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close reset confirmation"></button>
           </div>
-          <div class="modal-body">This restores the original sample shift and its room statuses and assignments.</div>
+          <div class="modal-body">This restores the original shift, room statuses, assignments, and guest requests.</div>
           <div class="modal-footer">
             <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Cancel</button>
             <button type="button" class="btn accent-button" id="confirm-reset">Reset demo</button>

@@ -1,9 +1,10 @@
 {
-  "version": 2,
+  "version": 3,
   "property": {"name":"Morrow House","location":"Pune, India","snapshot":"2026-12-11T14:40:00+05:30","timeZone":"Asia/Kolkata"},
   "staff": [
     {"id":"asha","name":"Asha Menon","initials":"AM","role":"Housekeeping","shiftStart":"09:00","shiftEnd":"18:00"},
-    {"id":"riya","name":"Riya Shah","initials":"RS","role":"Housekeeping","shiftStart":"12:00","shiftEnd":"20:00"}
+    {"id":"riya","name":"Riya Shah","initials":"RS","role":"Housekeeping","shiftStart":"12:00","shiftEnd":"20:00"},
+    {"id":"neha","name":"Neha Joshi","initials":"NJ","role":"Guest Services","shiftStart":"11:00","shiftEnd":"19:30"}
   ],
   "rooms": [
     {"number":"101","floor":1,"type":"Courtyard king","status":"ready","readyAt":null,"note":null},
@@ -84,5 +85,38 @@
   "handover": [
     {"room":"205","at":"2026-12-11T14:05:00+05:30","author":"Meenal · Morning desk","text":"Late checkout approved until 3:45 PM."},
     {"room":"106","at":"2026-12-11T13:30:00+05:30","author":"Sanjay · Maintenance","text":"Bathroom repair is underway. Recheck the room with maintenance at 4:00 PM."}
+  ],
+  "menu": [
+    {"id":"masala-chai","name":"Masala chai","price":95},
+    {"id":"filter-coffee","name":"Filter coffee","price":120},
+    {"id":"lime-soda","name":"Fresh lime soda","price":145},
+    {"id":"paneer-sandwich","name":"Grilled paneer sandwich","price":295},
+    {"id":"poha","name":"Kanda poha","price":185},
+    {"id":"seasonal-fruit","name":"Seasonal fruit plate","price":245}
+  ],
+  "requests": [
+    {"id":"GR-106","stayId":"MH-4411","type":"room-service","channel":"phone","dueAt":"2026-12-11T15:05:00+05:30","detail":"Serve the coffee with hot milk on the side.","items":[{"menuId":"filter-coffee","quantity":2},{"menuId":"seasonal-fruit","quantity":1}],"staffId":"neha","status":"in-progress","history":[{"action":"created","by":"front-desk","at":"2026-12-11T14:25:00+05:30"},{"action":"assigned","by":"front-desk","staffId":"neha","at":"2026-12-11T14:27:00+05:30"},{"action":"started","by":"neha","at":"2026-12-11T14:33:00+05:30"}]},
+    {"id":"GR-105","stayId":"MH-4422","type":"transport","channel":"front-desk","dueAt":"2026-12-11T16:00:00+05:30","detail":"Confirm a car for two guests to Pune Airport. Lobby pickup at 4:30 PM.","items":[],"staffId":"neha","status":"open","history":[{"action":"created","by":"front-desk","at":"2026-12-11T14:10:00+05:30"},{"action":"assigned","by":"front-desk","staffId":"neha","at":"2026-12-11T14:12:00+05:30"}]},
+    {"id":"GR-104","stayId":"MH-4402","type":"maintenance","channel":"phone","dueAt":"2026-12-11T14:30:00+05:30","detail":"Guest reports weak air conditioning. Call before sending maintenance to the room.","items":[],"staffId":null,"status":"open","history":[{"action":"created","by":"front-desk","at":"2026-12-11T14:00:00+05:30"}]},
+    {"id":"GR-103","stayId":"MH-4390","type":"amenities","channel":"phone","dueAt":"2026-12-11T14:35:00+05:30","detail":"Deliver two fresh bath towels.","items":[],"staffId":"neha","status":"completed","history":[{"action":"created","by":"front-desk","at":"2026-12-11T14:04:00+05:30"},{"action":"assigned","by":"front-desk","staffId":"neha","at":"2026-12-11T14:05:00+05:30"},{"action":"started","by":"neha","at":"2026-12-11T14:18:00+05:30"},{"action":"completed","by":"neha","at":"2026-12-11T14:23:00+05:30"}]},
+    {"id":"GR-102","stayId":"MH-4423","type":"amenities","channel":"front-desk","dueAt":"2026-12-11T14:55:00+05:30","detail":"Send one firm pillow and a spare water bottle.","items":[],"staffId":"neha","status":"open","history":[{"action":"created","by":"front-desk","at":"2026-12-11T14:28:00+05:30"},{"action":"assigned","by":"front-desk","staffId":"neha","at":"2026-12-11T14:29:00+05:30"}]},
+    {"id":"GR-101","stayId":"MH-4410","type":"room-service","channel":"phone","dueAt":"2026-12-11T13:30:00+05:30","detail":"Deliver to the room.","items":[{"menuId":"masala-chai","quantity":1},{"menuId":"poha","quantity":1}],"staffId":"neha","status":"completed","history":[{"action":"created","by":"front-desk","at":"2026-12-11T13:00:00+05:30"},{"action":"assigned","by":"front-desk","staffId":"neha","at":"2026-12-11T13:00:00+05:30"},{"action":"started","by":"neha","at":"2026-12-11T13:04:00+05:30"},{"action":"completed","by":"neha","at":"2026-12-11T13:22:00+05:30"}]}
+  ],
+  "stayNotes": [
+    {"stayId":"MH-4425","source":"Direct website","note":"Feather-free bedding requested before arrival."},
+    {"stayId":"MH-4426","source":"Travel desk","note":"Two beds requested. Guest has confirmed a 3:20 PM arrival."},
+    {"stayId":"MH-4403","source":"Direct phone","note":"Late checkout approved until 3:45 PM."},
+    {"stayId":"MH-4401","source":"Corporate booking","note":"Guest will leave the room key at Front Desk."},
+    {"stayId":"MH-4422","source":"Direct website","note":"Airport transfer requested for this afternoon."},
+    {"stayId":"MH-4428","source":"Direct phone","note":"Guest dropped off a bag ahead of check-in."},
+    {"stayId":"MH-4400","source":"Direct website","note":"Guest is returning to collect luggage after checkout."},
+    {"stayId":"MH-4421","source":"Direct website","note":"Guest can be reached through the room phone."}
+  ],
+  "luggage": [
+    {"tag":"L-028","stayId":"MH-4400","pieces":2,"collectAt":"2026-12-11T16:10:00+05:30","location":"Bell desk"},
+    {"tag":"L-031","stayId":"MH-4428","pieces":1,"collectAt":"2026-12-11T16:10:00+05:30","location":"Bell desk"}
+  ],
+  "maintenance": [
+    {"room":"106","work":"Bathroom valve replacement","owner":"Sanjay","reviewAt":"2026-12-11T16:00:00+05:30"}
   ]
 }
