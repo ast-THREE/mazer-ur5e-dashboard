@@ -1,324 +1,114 @@
-{% set title = 'Dashboard' %}
-{% set filename = 'index.html' %}
-
-{% extends 'src/layouts/master.html' %}
-
-{% block styles %}
-<link rel="stylesheet" href="/assets/scss/iconly.scss">
-{% endblock %}
-
-{% block content %}
-<div class="page-heading">
-    <h3>Profile Statistics</h3>
-</div> 
-<div class="page-content"> 
-    <section class="row">
-        <div class="col-12 col-lg-9">
-            <div class="row">
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon purple mb-2">
-                                        <i class="iconly-boldShow"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Profile Views</h6>
-                                    <h6 class="font-extrabold mb-0">112.000</h6>
-                                </div>
-                            </div> 
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card"> 
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon blue mb-2">
-                                        <i class="iconly-boldProfile"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Followers</h6>
-                                    <h6 class="font-extrabold mb-0">183.000</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon green mb-2">
-                                        <i class="iconly-boldAdd-User"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Following</h6>
-                                    <h6 class="font-extrabold mb-0">80.000</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-6 col-lg-3 col-md-6">
-                    <div class="card">
-                        <div class="card-body px-4 py-4-5">
-                            <div class="row">
-                                <div class="col-md-4 col-lg-12 col-xl-12 col-xxl-5 d-flex justify-content-start ">
-                                    <div class="stats-icon red mb-2">
-                                        <i class="iconly-boldBookmark"></i>
-                                    </div>
-                                </div>
-                                <div class="col-md-8 col-lg-12 col-xl-12 col-xxl-7">
-                                    <h6 class="text-muted font-semibold">Saved Post</h6>
-                                    <h6 class="font-extrabold mb-0">112</h6>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Profile Visit</h4>
-                        </div>
-                        <div class="card-body">
-                            <div id="chart-profile-visit"></div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="row">
-                <div class="col-12 col-xl-4">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Profile Visit</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-primary" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">Europe</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">862</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-europe"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-success" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">America</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">375</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-america"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-success" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">India</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">625</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-india"></div>
-                                </div>
-                            </div>
-                            <div class="row">
-                                <div class="col-7">
-                                    <div class="d-flex align-items-center">
-                                        <svg class="bi text-danger" width="32" height="32" fill="blue"
-                                            style="width:10px">
-                                            <use
-                                                xlink:href="assets/static/images/bootstrap-icons.svg#circle-fill" />
-                                        </svg>
-                                        <h5 class="mb-0 ms-3">Indonesia</h5>
-                                    </div>
-                                </div>
-                                <div class="col-5">
-                                    <h5 class="mb-0 text-end">1025</h5>
-                                </div>
-                                <div class="col-12">
-                                    <div id="chart-indonesia"></div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-                <div class="col-12 col-xl-8">
-                    <div class="card">
-                        <div class="card-header">
-                            <h4>Latest Comments</h4>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-hover table-lg">
-                                    <thead>
-                                        <tr>
-                                            <th>Name</th>
-                                            <th>Comment</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/5.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Si Cantik</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">Congratulations on your graduation!</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/2.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Si Ganteng</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">Wow amazing design! Can you make another tutorial for
-                                                    this design?</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/8.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Singh Eknoor</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">What a stunning design! You are so talented and creative!</p>
-                                            </td>
-                                        </tr>
-                                        <tr>
-                                            <td class="col-3">
-                                                <div class="d-flex align-items-center">
-                                                    <div class="avatar avatar-md">
-                                                        <img src="assets/static/images/faces/3.jpg">
-                                                    </div>
-                                                    <p class="font-bold ms-3 mb-0">Rani Jhadav</p>
-                                                </div>
-                                            </td>
-                                            <td class="col-auto">
-                                                <p class=" mb-0">I love your design! It’s so beautiful and unique! How did you learn to do this?</p>
-                                            </td>
-                                        </tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="Front desk and housekeeping at Morrow House, a fictional boutique hotel." />
+    <meta name="theme-color" content="#2e2134" />
+    <title>Front desk · Morrow House</title>
+  </head>
+  <body>
+    <a class="skip-link" href="#overview">Skip to dashboard</a>
+    <aside id="sidebar" aria-label="Morrow House">
+      <div class="sidebar-wrapper">
+        <div class="brand-row">
+          <a class="hotel-brand" href="#overview">
+            <span class="hotel-mark" aria-hidden="true"><i class="bi bi-door-open"></i></span>
+            <span><strong id="property-name">Morrow House</strong><small id="property-location">Pune, India</small></span>
+          </a>
+          <button class="sidebar-hide icon-button mobile-only" type="button" aria-label="Close navigation">
+            <i class="bi bi-x-lg" aria-hidden="true"></i>
+          </button>
         </div>
-        <div class="col-12 col-lg-3">
-            <div class="card">
-                <div class="card-body py-4 px-4">
-                    <div class="d-flex align-items-center">
-                        <div class="avatar avatar-xl">
-                            <img src="assets/static/images/faces/1.jpg" alt="Face 1">
-                        </div>
-                        <div class="ms-3 name">
-                            <h5 class="font-bold">John Duck</h5>
-                            <h6 class="text-muted mb-0">@johnducky</h6>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            <div class="card">
-                <div class="card-header">
-                    <h4>Recent Messages</h4>
-                </div>
-                <div class="card-content pb-4">
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/4.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">Hank Schrader</h5>
-                            <h6 class="text-muted mb-0">@johnducky</h6>
-                        </div>
-                    </div>
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/5.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">Dean Winchester</h5>
-                            <h6 class="text-muted mb-0">@imdean</h6>
-                        </div>
-                    </div>
-                    <div class="recent-message d-flex px-4 py-3">
-                        <div class="avatar avatar-lg">
-                            <img src="assets/static/images/faces/1.jpg">
-                        </div>
-                        <div class="name ms-4">
-                            <h5 class="mb-1">John Dodol</h5>
-                            <h6 class="text-muted mb-0">@dodoljohn</h6>
-                        </div>
-                    </div>
-                    <div class="px-4">
-                        <button class='btn btn-block btn-xl btn-outline-primary font-bold mt-3'>Start Conversation</button>
-                    </div>
-                </div>
-            </div> 
-            <div class="card">
-                <div class="card-header">
-                    <h4>Visitors Profile</h4>
-                </div>
-                <div class="card-body">
-                    <div id="chart-visitors-profile"></div>
-                </div>
-            </div>
+        <nav class="menu" aria-label="Dashboard sections"><ul id="section-nav" class="sidebar-nav"></ul></nav>
+        <div class="sidebar-bottom">
+          <span class="demo-label"><i class="bi bi-flask" aria-hidden="true"></i> Fictional hotel demo</span>
+          <button class="reset-demo" id="reset-button" type="button"><i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i> Reset demo data</button>
         </div>
-    </section>
-</div>
-{% endblock %}
-{% block js %}
-<!-- Need: Apexcharts -->
-<script src="assets/extensions/apexcharts/apexcharts.min.js"></script>
-<script src="assets/static/js/pages/dashboard.js"></script>
-{% endblock %}
+      </div>
+    </aside>
+    <div id="main" class="layout-navbar">
+      <header class="workspace-bar">
+        <div class="workspace-title">
+          <button class="burger-btn icon-button mobile-only" id="nav-toggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">
+            <i class="bi bi-list" aria-hidden="true"></i>
+          </button>
+          <span id="workspace-name">Front desk</span>
+        </div>
+        <div class="view-control">
+          <label for="view-as">View as</label>
+          <span class="select-shell">
+            <select id="view-as" class="form-select" disabled><option value="front-desk">Front Desk Manager</option></select>
+            <i class="bi bi-chevron-expand" aria-hidden="true"></i>
+          </span>
+        </div>
+      </header>
+      <main id="overview" class="workspace-content" tabindex="-1">
+        <p id="loading" class="system-message" role="status"><i class="bi bi-hourglass-split" aria-hidden="true"></i> Loading today’s arrivals and rooms…</p>
+        <div id="load-error" class="system-message error-message" role="alert" hidden>
+          <strong>We couldn’t load the hotel data.</strong>
+          <span id="error-details"></span>
+          <button id="retry-button" class="btn quiet-button" type="button">Try again</button>
+        </div>
+        <noscript><p class="system-message error-message">Enable JavaScript to load the hotel dashboard.</p></noscript>
+        <div id="dashboard" hidden></div>
+      </main>
+    </div>
+
+    <div class="notification" id="notification" role="status" aria-live="polite" hidden>
+      <i class="bi bi-check-circle" aria-hidden="true"></i><span id="notification-text"></span>
+    </div>
+
+    <div class="modal" id="assign-modal" tabindex="-1" aria-labelledby="assign-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <form class="modal-content hotel-dialog" id="assign-form">
+          <div class="modal-header">
+            <div><h2 id="assign-title" class="modal-title">Assign housekeeping</h2><p id="assign-room"></p></div>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close assignment"></button>
+          </div>
+          <div class="modal-body">
+            <div class="assignment-context" id="assign-context"></div>
+            <fieldset class="assignee-list"><legend>Assign to</legend><div id="assignee-list"></div></fieldset>
+            <label class="priority-choice"><input class="form-check-input" id="assign-priority" type="checkbox" /> Flag as priority</label>
+            <p class="action-error" id="assign-error" role="alert" hidden></p>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn accent-button" id="assign-submit">Assign task</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div class="modal" id="room-modal" tabindex="-1" aria-labelledby="room-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable">
+        <div class="modal-content hotel-dialog">
+          <div class="modal-header">
+            <h2 id="room-title" class="modal-title">Room details</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close room details"></button>
+          </div>
+          <div class="modal-body" id="room-details"></div>
+          <div class="modal-footer"><button type="button" class="btn quiet-button" data-bs-dismiss="modal">Done</button></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="reset-modal" tabindex="-1" aria-labelledby="reset-title" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content hotel-dialog">
+          <div class="modal-header">
+            <h2 id="reset-title" class="modal-title">Reset demo data?</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close reset confirmation"></button>
+          </div>
+          <div class="modal-body">This restores the sample arrivals, room statuses, and assignments for the start of the shift.</div>
+          <div class="modal-footer">
+            <button type="button" class="btn quiet-button" data-bs-dismiss="modal">Cancel</button>
+            <button type="button" class="btn accent-button" id="confirm-reset">Reset demo</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="/hotel/app.js"></script>
+  </body>
+</html>

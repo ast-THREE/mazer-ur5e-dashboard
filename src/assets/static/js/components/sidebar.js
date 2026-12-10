@@ -278,10 +278,7 @@ else {
 // NOTE make Sidebar method as a global function
 window.Sidebar = Sidebar
 
-if (sidebarEl) {
-  // initialize
-  const sidebar = new window.Sidebar(sidebarEl)
-}
+export const sidebar = sidebarEl ? new window.Sidebar(sidebarEl) : null
 
 // NOTE use this to reinitialize sidebar with recalculate height
 // NOTE fixed dropdown smooth animation

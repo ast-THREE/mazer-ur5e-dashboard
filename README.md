@@ -1,136 +1,91 @@
-<h1 align="center">Mazer Dashboard</h1>
+# Morrow House Front Desk
 
-![Mazer Screenshot](https://user-images.githubusercontent.com/45036724/167523601-9d20fb17-1989-488f-b619-cb53c0db8898.png)
+A Mazer Bootstrap 5 customization for a fictional 40-room boutique hotel in
+Pune. Front Desk uses the arrival schedule and room board to spot guests whose
+rooms need attention. Housekeepers use the same app to start and complete
+their assigned jobs.
 
-<p align="center">Mazer is an Admin Dashboard Template that can help you develop faster. Made with Bootstrap 5. No jQuery dependency.</p>
-<div align="center">
+## Start
 
-[![All Contributors](https://img.shields.io/github/contributors/zuramai/mazer)](https://github.com/zuramai/mazer/graphs/contributors)
-![GitHub last commit](https://img.shields.io/github/last-commit/zuramai/mazer.svg)
-![GitHub code size in bytes](https://img.shields.io/github/languages/code-size/zuramai/mazer)
-[![License](https://img.shields.io/github/license/zuramai/mazer.svg)](LICENSE)
+Use Node.js 22.12+ in the 22.x line or Node.js 24+, with npm.
 
-</div>
-
-<p align="center">
-	<a href="http://zuramai.github.io/mazer/demo">Demo Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="http://zuramai.github.io/mazer/docs">Documentation Page</a>&nbsp;&nbsp;&nbsp;
-	<a href="https://github.com/zuramai/mazer/blob/main/README_INDONESIAN.md">Indonesian README</a>&nbsp;&nbsp;&nbsp;
-</p>
-
-
-## Installation
-
-### Using a ready-made built (recommended)
-
-Download the latest release from the [releases page](https://github.com/zuramai/mazer/releases "releases page").
-Open the index HTML file and explore the source code.
-
-### Building yourself
-
-1. Clone the repository 
 ```sh
-git clone https://github.com/zuramai/mazer
-```
-
-2. Install dependencies
-```sh
-yarn install
-# OR
-npm install
-```
-
-3. Run it locally
-```sh
+git clone --branch codex/hotel-front-desk https://github.com/ast-THREE/mazer-ur5e-dashboard.git morrow-house
+cd morrow-house
+npm ci
 npm run dev
 ```
 
-4. Open `http://localhost:5173` in your browser
+Open the local URL Vite prints. To serve the production build, run
+`npm run build` followed by `npm run preview`.
 
-### Building with Docker
+## Try the full handoff
 
-- Clone the repository `git clone https://github.com/zuramai/mazer`
-- Make sure you have Docker installed and run:
-    - `docker build -t mazer-frontend .`
-    - `docker run -it -d -p 5173:80 --name mazer mazer-frontend`
-    - Open `http://localhost:5173`
-### Using CDN 
-Simple example using CDN from [jsdelivr.net](https://www.jsdelivr.com/).
+1. In the **Front Desk Manager** view, find Ananya Rao under **Needs attention**.
+   She is due at 3:00 PM and room 204 needs cleaning.
+2. Choose **Assign cleaning**, select Asha Menon, and confirm the priority task.
+   Front Desk shows the assignee immediately.
+3. Change **View as** to **Asha Menon** under Housekeeping. Start cleaning room 204
+   and then choose **Mark room ready**.
+4. Return to **Front Desk Manager**. Room 204 is ready, the cleaning task appears
+   as complete, and the arrival is clear of the at-risk list.
+5. Use **Reset demo data** in the sidebar to replay the original shift.
 
-```html
-<!DOCTYPE html>
-<html lang="en">
+A different assignee can be selected before the task is complete. The assignment
+moves between staff lists and keeps its due time and progress.
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard - Mazer Admin Dashboard</title>
+## Design decisions
 
-    <link rel="shortcut icon" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/svg/favicon.svg" type="image/x-icon">
+- **Front desk starts with arrival timing.** The top of the page shows the status
+  of expected arrivals, current risk, and the next 90 minutes. The room board and
+  full housekeeping list support decisions further down the page.
+- **Warm boutique styling.** Deep plum gives the shell a clear identity. Warm
+  white keeps dense information readable. Terracotta signals urgent work and
+  primary assignment actions. Text labels and icons accompany status colours.
+- **One role selector.** The front desk sees the property, while Asha and Riya
+  each see their own work queue. The staff view puts priority work first. On
+  narrow screens, the desk’s urgent queue moves above the arrival list, and room
+  boards stack by floor.
+- **One complete interaction.** Choosing a housekeeper shows their open workload
+  and shift hours. The same task moves through assigned, in progress, and complete.
+  A completed cleaning task marks the room ready under the fictional hotel’s rule.
+- **A fixed demo clock.** The fixture is a shift snapshot at 2:40 PM IST on
+  11 December 2026. An expected arrival is at risk when it is within 60 minutes,
+  its assigned room is unavailable, and there is no estimate that makes the room
+  ready before the arrival. The schedule includes 30-minute arrival counts up to
+  90 minutes ahead.
 
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app-dark.css">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/iconly.css">
-</head>
+## Data and code
 
-<body>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/initTheme.js"></script>
-    <!-- Start content here -->
+The browser fetches [hotel.json](src/static/hotel.json), a fictional set of
+40 rooms, 12 arrivals, two housekeepers, and two starting tasks. It saves the
+selected view and task updates in browser storage. All three views read that one
+task list. The **View as** switch is a demo control.
 
-    <!-- End content -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/components/dark.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/perfect-scrollbar/perfect-scrollbar.min.js"></script>
+| File | Responsibility |
+|---|---|
+| `src/index.html` | Mazer dashboard shell, view selector and Bootstrap dialogs |
+| `src/hotel/styles.css` | Hotel visual identity and responsive layouts |
+| `src/hotel/model.js` | Data checks, arrival risk, assignment and cleaning workflow |
+| `src/hotel/views.js` | Front desk, room board and housekeeping screens |
+| `src/hotel/app.js` | Fetch, shared browser state, controls and focus handling |
 
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/js/app.js"></script>
+The fork retains Mazer’s MIT [license](LICENSE), Bootstrap styles, Sass foundation,
+icon font, and sidebar controller. This dashboard started from
+[upstream commit 6ea47abb](https://github.com/zuramai/mazer/commit/6ea47abbd5bd60e28b98164e52ada52776e36aca).
+See the [original Mazer README](https://github.com/zuramai/mazer/blob/6ea47abbd5bd60e28b98164e52ada52776e36aca/README.md)
+for upstream attribution and documentation. Instrument Serif and DM Sans are
+bundled through their Fontsource packages.
 
-    <!-- Need: Apexcharts -->
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/extensions/apexcharts/apexcharts.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/static/js/pages/dashboard.js"></script>
-</body>
+## Verification
 
-</html>
+```sh
+npm test
+npx playwright install chromium
+npm run check
 ```
 
-#### CDN Prefix
-
-You can use the url with a prefix like this:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo
-```
-
-A simple example:
-```
-https://cdn.jsdelivr.net/gh/zuramai/mazer@docs/demo/assets/compiled/css/app.css
-```
-
-## Community Mazer-based open sources
-
-- [CodeIgniter 4](https://github.com/irsyadulibad/mazer-codeigniter) by [@irsyadulibad](https://github.com/irsyadulibad)
-- [Laravel Mazer Starter](https://github.com/billalxcode/laravel-mazer-starter) by [@billalxcode](https://github.com/billalxcode)
-- [Nuxt](https://github.com/fzn0x/mazer-nuxt) by [@fzn0x](https://github.com/fzn0x)
-- [React JS Component Library](https://github.com/fachryansyah/react-mazer-ui) by [@fachryansyah](https://github.com/fachryansyah/)
-- [Adonisjs 5](https://github.com/afman42/mazer-adonisjs) by [@afman42](https://github.com/afman42/)
-- [Django](https://github.com/bimbims125/mazer-django) by [@bimbims125](https://github.com/bimbims125/)
-- [Flask](https://github.com/antheiz/mazer-flask) by [@antheiz](https://github.com/antheiz/)
-- [Symfony 6.3 (Mazer 2.1.0)](https://github.com/TheoD02/mazer-symfony-6.3/tree/mazer-2.1.0) by [@theod02](ttps://github.com/TheoD02)
-- [Spring-Thymeleaf](https://github.com/deyhay-enterprise/spring-project-mazer-template) by [@hi-rullah](https://github.com/hi-rullah)
-- [Ruby on Rails](https://github.com/noesya/mazer-rails) by [@noesya](https://github.com/noesya)
-- [Yii2](https://github.com/anovsiradj/yii2-theme-mazer) by [@anovsiradj](https://github.com/anovsiradj)
-- [Next JS](https://github.com/dipras/next-mazer) by [@dipras](https://github.com/dipras)
-- Did you make in another framework or tools? Open up Pull Requests and put yours here! 😃
-
-## Contributing
-
-Please follow [Contributing Guide](./CONTRIBUTING.md) before contributing.
-
-## License
-
-Mazer is under [MIT License](./LICENSE).
-
-## Author
-
-Mazer is created by <a href="https://saugi.me">Saugi</a>.
-
-## Sponsors
-
-![zuramai's sponsors](https://raw.githubusercontent.com/zuramai/static/main/sponsors.svg)
+The checks cover the sample data, urgency and task ownership, assignment and
+reassignment, progress and completion, persistence after reload, room and arrival
+filters, dialog keyboard controls, data-load recovery, and accessible desktop
+and mobile browser layouts.

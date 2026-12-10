@@ -1,1 +1,1 @@
-export default (window) => window.innerWidth > 1200;
+export default (window) => window.matchMedia('(min-width: 1200px)').matches;
