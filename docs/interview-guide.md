@@ -1,92 +1,96 @@
-# Interview guide
+# Interview guide — Alder & Loom Merchant Desk
 
-## Explain the implementation in one minute
+## Explain the adaptation in one minute
 
-“I adapted the official Mazer Bootstrap 5 dashboard into Cellops, an interface
-for reviewing UR5e retail-cell simulation orders. I kept Mazer's layout,
-Bootstrap components, Sass, fonts and sidebar. I changed the content, design
-and behavior rather than building an unrelated application. Since no layout or
-dataset was supplied, I made the retail-cell theme an explicit assumption.
-The dashboard fetches local JSON copied from three pinned verification runs.
-Pure JavaScript functions calculate the cards, preserve rejected replays as
-separate attempts and build the chart. Browser tests exercise the production
-build on desktop and mobile, including failure and empty states.”
+“I adapted the official Mazer Bootstrap 5 dashboard into a merchant operations
+viewer for Alder & Loom, a fictional home and desk goods store. I retained
+Mazer's Sass, layout, sidebar, fonts and Bootstrap components. I bound the
+interface to the supplied JSON rather than hardcoding cards. The model joins
+orders to customers and products, calculates cash in integer paise, and keeps
+fulfilment separate from payment. Date filters use the fixture's snapshot so
+reviewers always see reproducible results. The browser checks cover the
+production build at desktop and mobile widths, including refunds, status
+paths, exports, keyboard navigation, themes and error states.”
 
-## Follow one datum from disk to screen
+## Follow one order from file to screen
 
-1. Vite copies `src/static/data.json` into the build root without bundling it into
-   JavaScript. `fetch()` reads it at runtime, relative to the deployment base.
-2. `validateData()` checks the version, recorded-source marker, catalog, scenario
-   IDs, event ordering, timestamps, completed-order timing and measurements.
-3. `summarize()` averages the nine recorded 3D center errors. Each placement gets
-   equal weight. Formatting rounds the mean to 1.73 mm only at display time.
-4. `buildAttempts()` pairs accepted requests with terminal events. Its key uses
-   the scenario and event index, not the reusable order ID. A replay rejection
-   therefore remains distinct from the successful original request.
-5. `placementSeries()` counts successful-order `placed` events, offset from the
-   first successful acceptance. The step line holds its previous value until
-   the recorded placement time; it does not interpolate a gradual placement.
-6. Rendering updates the DOM, Chart.js canvas and accessible chart data together.
-   Filters and pagination operate on the derived rows rather than the raw JSON.
+1. `fetch()` requests `commerce-data.json` relative to the deployment base.
+   HTTP/schema failures hide stale results and offer retry.
+2. `validateData()` checks version 2, synthetic metadata, supported INR/IST
+   snapshot boundaries, unique IDs, joins, money arithmetic and timeline/status
+   consistency before any order is rendered.
+3. The controller builds customer/product Maps. Each table row resolves its
+   customer's name/city; details resolve each product name while keeping the
+   historical line-item price.
+4. The reporting period selects orders by `createdAt`, using `source.asOf` as
+   its exclusive end boundary. The same cohort feeds the cards, chart, channels
+   and product ranking. Table filters and pagination are additional local state.
+5. A detail modal shows subtotal minus discount plus shipping equals total;
+   paid minus issued refund equals net cash. It then shows the actual ordered
+   timeline. No status is inferred merely from whether the order was paid.
+6. Export reads all filtered orders, not the current page, and formats paise as
+   two-decimal INR values in a quoted UTF-8 CSV.
 
-## Decisions and trade-offs
+## Numbers worth explaining
 
-| Decision | Why it fits this assessment | Trade-off / next step |
+- Paid **₹6,11,314.35** less issued refunds **₹37,324.00** gives
+  **₹5,73,990.35** net cash. Do not call this profit or accounting revenue.
+- **342 orders** include **288 delivered**, **20 returned**, **14 cancelled**,
+  **12 shipped**, **6 processing** and **2 awaiting payment**. The last three
+  groups make **20 open orders**.
+- **24 orders** have issued refunds: 19 returned orders and 5 cancellations.
+  One returned order (`AL-26289`) is still awaiting its **₹1,048.10** refund;
+  that cash remains included until issued. Nine cancellations were uncharged.
+- **73 returning customers** had an earlier order in the fixture. The selected
+  cohort can include their second order even if their first falls before it.
+  That is why the last seven days have **9 returning customers** among 29
+  distinct customers, rather than counting only repeated IDs inside seven days.
+- **4 low-stock products** have positive stock at/below their reorder point.
+  The glass carafe has **0** and belongs to the separate out-of-stock group.
+- The business, customers and transactions are fictional. Those figures are
+  sample-data results, not evidence about a real retailer.
+
+## Design decisions and trade-offs
+
+| Decision | Reason | Boundary / next step |
 |---|---|---|
-| Keep Mazer and Bootstrap instead of adding a UI framework | Demonstrates understanding of an existing codebase and uses its grid, components and styles | For a much larger application, structured components and typed contracts would help |
-| Separate pure model functions from DOM rendering | Makes the subtle event/replay and aggregation logic independently testable | It is a small ES-module architecture, not a full state-management system |
-| Use a static JSON fetch | Real external data binding without needing ROS or a backend during assessment | A live bridge would need authentication, freshness rules, reconnect handling and a server-side contract |
-| Copy unchanged scenario objects with pinned provenance | Every displayed measurement can be traced to the original evidence | The fixture is a snapshot and does not update by itself |
-| Treat each rejection as a separate attempt | Prevents replay checks from turning successful orders into failures | Product payloads absent from the evidence remain unknown |
-| Use simulated time for the execution chart | Matches the source event clock and keeps the label honest | It is not wall-clock duration or throughput benchmarking |
-| Keep summary scope fixed and label it | Avoids quietly changing headline totals when comparing one scenario | Table filters and chart selection are intentionally independent |
-| Show expected guardrail rejections in a neutral style | Rejections test validation; they do not mean the robot malfunctioned | Failed operational orders would merit a different hierarchy in a live product |
-| Use a step chart plus an HTML data table | A placement happens at a discrete recorded instant; the table works without reading canvas pixels | Chart and table must be updated from the same series |
-| Preserve Mazer's sidebar and expose its one instance | Adds Escape, focus trapping and inert background without double-registering handlers | The upstream implementation is still coupled to its CSS breakpoint at 1200px |
-| Use local fonts, image and icons | Reviewers need no runtime CDN and see the actual source workcell | Bundle includes the complete Mazer Bootstrap CSS, which could be reduced later |
-| Pin npm dependencies and build only the assessment entry | Reproducible clean setup; unused editor/chart/demo modules do not ship | Upstream demo HTML is retained as source reference rather than supported app routes |
-| Keep operations read-only | Scope is front-end customization; there is no robot-control backend | A real operator console needs separate authorization and command feedback |
+| Retain Mazer/Bootstrap instead of replacing the framework | Demonstrates practical adaptation and uses an established grid, Sass and component system | An application much larger than this viewer could benefit from typed component boundaries |
+| Use the supplied JSON and deterministic generator | Separates real external data binding from backend setup; the sample is repeatable | The snapshot never becomes live simply because Reload is clicked |
+| Keep integer paise through all calculations | Avoids accumulating floating-point currency rounding errors | Format to INR only at display/export boundaries; validate safe integer inputs |
+| Join by IDs with Maps | Avoids duplicating customer/product facts into orders; missing references fail clearly | A production API should publish a versioned typed schema |
+| Separate payment and fulfilment | COD can be shipped but unpaid; a return can precede its refund | Never equate “returned” with “cash already refunded” |
+| Filter order-date cohorts, value them at the snapshot | Every section reconciles to the same selected orders | This is not a ledger of cash movements by capture/refund date; that needs event amounts and separate accounting semantics |
+| Use `source.asOf`, with an exclusive end | The last seven days consistently mean 4–10 December even on a future machine clock | Current contract supports INR and Asia/Kolkata; another timezone/currency needs deliberate contract work |
+| Include earlier history when counting returning customers | A customer does not become new again when the date filter changes | Earlier means an earlier order in this supplied fixture, not unseen lifetime history |
+| Keep inventory separate from the date cohort | Stock on hand is a current snapshot, not historical period sales | Reconstructing inventory would require receipts, adjustments and a stock ledger |
+| Rank products by units rather than invented net revenue | Order discounts/refunds are not allocated by line in the fixture | Explicitly exclude returned/cancelled orders; pending/processing/shipped units remain included |
+| Offer exact chart data as HTML | Canvas alone does not provide accessible numeric values | Chart and table must use the same bucket series |
+| Keep table filters independent of cards | Lets a merchant investigate while retaining the period's summary context | State the scope in the UI and export the same filtered set |
+| Use a scrollable order table on mobile | Retains readable customer/status/payment/amount columns | Provide a visible scroll hint and a labeled keyboard-focusable region |
+| Retain reviewed focus and theme behavior | Mobile navigation and Bootstrap modals need proper focus restoration and keyboard scrolling | Test normal and keyboard-focused controls, not only the initial screen |
 
-## Explain the numbers honestly
+## Explain the verification strategy
 
-- **3 / 3** means three recorded verifier scenarios passed, not a 100% operational
-  success-rate estimate.
-- **4 completed orders** comes from one nominal order, one shifted-stock order,
-  and two orders on the same tray in the split scenario.
-- **9 placements** means three cartons in each of the three recordings. Those
-  are repeated observations of the same three product types.
-- **1.73 mm** is mean final center error measured from independent Gazebo poses.
-  It is not camera detection error or a hardware accuracy specification.
-- **11 rejected requests** include intentionally invalid, busy, replay and
-  already-placed requests. One accepted missing-stock request stopped.
-- The image is a reference capture. There is no live camera or live-ready badge.
+The model tests reconcile known fixture totals, exercise refund/void/pending
+paths, verify historical prices and ID joins, check date boundaries and returning
+history, conserve chart/channel totals, test stock thresholds, reject malformed
+records and protect exported text.
 
-## Examples of bugs worth discussing
+The browser tests exercise actual controls on production output. They cover
+six status paths, the pending refund and unpaid shipped COD cases, filters,
+pagination, exports, reload/retry/empty states, date filters with a future browser
+clock, both themes and keyboard navigation. Axe scans include both modals and
+the JSON download control while keyboard-focused. Visual inspection separately
+checks readability, layout, overlap and overflow at desktop and mobile widths.
 
-Mazer's nested `#main-content` padding and flex sizing initially made the mobile
-layout wider than the viewport. Scoped overrides fixed the actual inherited
-rules, with checks at 320, 390, 768 and 1440 pixels.
+A clean checkout verifies that no uncommitted file or local data path is needed.
+An independent reviewer then checks the submission and affected checks are
+repeated after fixes. The verification document records that review's outcome.
 
-The chart's initial step setting advanced the displayed count before each
-placement timestamp. Inspecting the chart against its accessible event table
-revealed it. Holding the old count until the event fixed the data meaning.
+## What would change for a real integration
 
-Bootstrap modal transitions must finish before a test tries to dismiss them.
-The tests wait for modal focus, which is applied when the show transition ends,
-instead of relying on arbitrary sleeps. Theme scans wait for animations to
-settle; the actual final colors also satisfy contrast checks.
-
-Independent review extended the checks beyond the initial dashboard. It found
-that mobile navigation hid the Sources opener before Bootstrap could restore
-focus; the fix returns focus to the visible navigation trigger. It also found
-modal-only contrast/link issues and an event timeline that could not be focused
-for keyboard scrolling. The modal body now has a labeled tab stop, and the
-browser suite scans both modals in both themes and exercises PageDown scrolling.
-A second review also checked the outline download button while keyboard-focused; its focus style now has the same white-on-blue contrast as hover. This is why passing a scan on the initial screen does not validate every control state.
-
-## What I would add for production
-
-A typed versioned API, server-side validation and authorization, meaningful
-freshness/stale states, logging, endpoint-level contract tests, and a deliberate
-live connection design. Any robot commands should go through an authorized
-backend with acknowledged outcomes; this static viewer cannot provide that.
+Use an authenticated backend and a versioned API, server-side permissions,
+transaction-level amounts, pagination/filtering contracts, freshness indicators,
+observability and deliberate mutation acknowledgments. Personal/contact data
+would need appropriate access controls. This assessment deliberately stays a
+read-only viewer of fictional records and makes no live business claims.

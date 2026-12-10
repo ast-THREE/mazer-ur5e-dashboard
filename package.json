@@ -1,11 +1,11 @@
 {
-  "name": "mazer-ur5e-dashboard",
-  "version": "1.0.0",
+  "name": "alder-loom-merchant-desk",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "description": "Task 3: a Mazer Bootstrap 5 dashboard for recorded UR5e retail-cell verification",
+  "description": "Alder & Loom Merchant Desk: a Mazer Bootstrap 5 dashboard using fictional commerce data",
   "license": "MIT",
-  "author": "Mazer by Saugi (zuramai); UR5e assessment customization by ast-THREE",
+  "author": "Mazer by Saugi (zuramai); commerce assessment customization by ast-THREE",
   "repository": "github:ast-THREE/mazer-ur5e-dashboard",
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
