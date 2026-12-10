@@ -9,6 +9,8 @@ export default defineConfig({
   root: local('./src'),
   publicDir: 'static',
   base: './',
+  // The retained upstream demo templates are references, not application entries.
+  optimizeDeps: { entries: ['index.html'] },
   resolve: {
     alias: {
       '@': local('./src'),

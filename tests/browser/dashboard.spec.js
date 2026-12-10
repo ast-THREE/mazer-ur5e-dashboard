@@ -127,10 +127,12 @@ test('empty JSON dataset has zero metrics and no invented records', async ({ pag
 
 test('sources modal and keyboard paths work on desktop and mobile', async ({ page }, info) => {
   if (info.project.name === 'mobile') {
+    await page.setViewportSize({width:320,height:812});
     const trigger = page.locator('.burger-btn');
     await trigger.click();
     await expect(trigger).toHaveAttribute('aria-expanded','true');
     await expect(page.getByRole('button',{name:'Close navigation'})).toBeFocused();
+    expect(await page.locator('.brand').evaluate(el => el.getBoundingClientRect().top)).toBeGreaterThanOrEqual(0);
     await page.keyboard.press('Shift+Tab');
     await expect(page.locator('.brand')).toBeFocused();
     await page.keyboard.press('Shift+Tab');

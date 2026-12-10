@@ -59,7 +59,15 @@ Evidence: [`artifacts/screenshots/`](../artifacts/screenshots/).
 
 ## Clean-checkout reproduction
 
-Pending the committed-snapshot and remote-clone checks recorded below.
+A fresh, independent Git clone of committed snapshot `3263ded7` was created at
+`/tmp/mazer-task3-clean-verified`, without uncommitted files or node_modules.
+`npm ci`, all 7 model tests, the production build and all 16 production-browser
+checks passed there. The documented development server also started from that
+checkout. A GitHub clone of the published default branch is checked at handoff.
+
+A separate static HTTP server mounted `dist/` at `/assessment/`; the browser
+loaded the dashboard, JSON and assets successfully without failed requests.
+Theme switching also worked with localStorage deliberately unavailable.
 
 ## Independent review
 
