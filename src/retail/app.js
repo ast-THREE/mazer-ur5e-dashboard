@@ -108,7 +108,7 @@ function openDetails(key, opener) {
   $('#details-title').textContent = `${row.id} · ${title(row.status)}`;
   const scenario = state.data.scenarios.find(s => s.scenario === row.scenario);
   const measurements = row.status === 'completed' ? row.items.filter(id => scenario.placed[id]) : [];
-  $('#details-body').innerHTML = `${badge(row.status)}<div class="detail-summary"><div><span>Scenario</span><strong>${h(scenarioName(row.scenario))}</strong></div><div><span>Duration (simulation)</span><strong>${row.end === null ? 'Not applicable' : `${fmt(row.end - row.start, 3)} s`}</strong></div><div><span>Products requested</span><strong>${row.items.length ? row.items.map(id => h(state.data.catalog[id].name)).join(', ') : 'Not recorded'}</strong></div></div>${row.reason ? `<div class="alert alert-secondary"><strong>Recorded reason</strong><br />${h(row.reason)}</div>` : ''}${measurements.length ? `<h3 class="h6">Verified placement measurements</h3><div class="table-responsive"><table class="table table-sm"><thead><tr><th scope="col">Product</th><th scope="col">3D error</th><th scope="col">Lift</th><th scope="col">Drift</th></tr></thead><tbody>${measurements.map(id => `<tr><td>${h(state.data.catalog[id].name)}</td><td>${fmt(scenario.placed[id].position_error_mm, 3)} mm</td><td>${Number.isFinite(scenario.motion_checks?.[id]?.measured_lift_mm) ? `${fmt(scenario.motion_checks[id].measured_lift_mm, 3)} mm` : 'Not recorded'}</td><td>${Number.isFinite(scenario.placed[id].drift_between_samples_mm) ? `${fmt(scenario.placed[id].drift_between_samples_mm, 3)} mm` : 'Not recorded'}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 class="h6 mt-4">Correlated event timeline</h3><p class="text-secondary small">Times are absolute simulated seconds within this scenario. Replay rejections are separate requests.</p><ol class="event-timeline">${row.events.map(e => `<li><time>${fmt(e.sim_time_s, 3)} s</time><div><strong>${h(title(e.phase || e.event))}</strong>${e.item ? `<small>${h(state.data.catalog[e.item].name)}</small>` : ''}${e.reason ? `<small>${h(e.reason)}</small>` : ''}</div></li>`).join('')}</ol>`;
+  $('#details-body').innerHTML = `${badge(row.status)}<div class="detail-summary"><div><span>Scenario</span><strong>${h(scenarioName(row.scenario))}</strong></div><div><span>Duration (simulation)</span><strong>${row.end === null ? 'Not applicable' : `${fmt(row.end - row.start, 3)} s`}</strong></div><div><span>Products requested</span><strong>${row.items.length ? row.items.map(id => h(state.data.catalog[id].name)).join(', ') : 'Not recorded'}</strong></div></div>${row.reason ? `<div class="alert alert-secondary"><strong>Recorded reason</strong><br />${h(row.reason)}</div>` : ''}${measurements.length ? `<h3 class="h6">Verified placement measurements</h3><div class="table-responsive"><table class="table table-sm"><thead><tr><th scope="col">Product</th><th scope="col">3D error</th><th scope="col">Lift</th><th scope="col">Drift</th></tr></thead><tbody>${measurements.map(id => `<tr><td>${h(state.data.catalog[id].name)}</td><td>${fmt(scenario.placed[id].position_error_mm, 3)} mm</td><td>${Number.isFinite(scenario.motion_checks?.[id]?.measured_lift_mm) ? `${fmt(scenario.motion_checks[id].measured_lift_mm, 3)} mm` : 'Not recorded'}</td><td>${Number.isFinite(scenario.placed[id].drift_between_samples_mm) ? `${fmt(scenario.placed[id].drift_between_samples_mm, 3)} mm` : 'Not recorded'}</td></tr>`).join('')}</tbody></table></div>` : ''}<h3 class="h6 mt-4">Correlated event timeline</h3><p class="timeline-note">Times are absolute simulated seconds within this scenario. Replay rejections are separate requests.</p><ol class="event-timeline">${row.events.map(e => `<li><time>${fmt(e.sim_time_s, 3)} s</time><div><strong>${h(title(e.phase || e.event))}</strong>${e.item ? `<small>${h(state.data.catalog[e.item].name)}</small>` : ''}${e.reason ? `<small>${h(e.reason)}</small>` : ''}</div></li>`).join('')}</ol>`;
   const modal = $('#details-modal');
   modal.addEventListener('hidden.bs.modal', () => opener.focus(), { once: true });
   window.bootstrap.Modal.getOrCreateInstance(modal).show();
@@ -164,6 +164,16 @@ function syncNavigation() {
 new MutationObserver(syncNavigation).observe(sidebar, { attributes: true, attributeFilter: ['class'] });
 desktop.addEventListener('change', syncNavigation);
 syncNavigation();
+let sourceOpener = null;
+$('#source-modal').addEventListener('show.bs.modal', event => {
+  sourceOpener = event.relatedTarget || document.activeElement;
+});
+$('#source-modal').addEventListener('hidden.bs.modal', () => {
+  // Mobile navigation is intentionally closed when a resource is opened.
+  // Its opener is now inert, so return to the visible navigation trigger.
+  if (!desktop.matches && sidebar.contains(sourceOpener) && !navigationOpen) navTrigger.focus();
+  else if (sourceOpener instanceof HTMLElement && sourceOpener.isConnected) sourceOpener.focus();
+});
 document.addEventListener('keydown', event => {
   if (!navigationOpen) return;
   if (event.key === 'Escape') { window.mazerSidebar.hide(); event.preventDefault(); }

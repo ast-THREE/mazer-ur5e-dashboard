@@ -203,6 +203,10 @@ h1 { font-size: 1.85rem; letter-spacing: -.65px; line-height: 1.25; margin-botto
 .modal-body h3 { margin-top: 24px; }
 .modal-body code { overflow-wrap: anywhere; }
 .modal-body a { overflow-wrap: anywhere; }
+.modal-body a { text-decoration: underline; text-underline-offset: 3px; }
+.modal-footer .btn-outline-primary { color: var(--accent); border-color: var(--accent); }
+.modal-footer .btn-outline-primary:hover { color: #fff; background: #2868d8; border-color: #2868d8; }
+.timeline-note { color: var(--muted); font-size: .8rem; }
 .modal-body .table { font-size: .78rem; }
 .detail-summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 20px 0; }
 .detail-summary > div { padding: 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-soft); }

@@ -153,4 +153,38 @@ test('sources modal and keyboard paths work on desktop and mobile', async ({ pag
   await expect(page.locator('#source-modal')).toContainText('No separate layout or dataset was supplied');
   await page.getByRole('button',{name:'Done',exact:true}).click();
   await expect(page.locator('#source-modal')).not.toBeVisible();
+  if (info.project.name === 'mobile') await expect(page.locator('.burger-btn')).toBeFocused();
+});
+
+
+test('both modals pass accessibility checks in both themes and the timeline scrolls by keyboard', async ({ page }, info) => {
+  for (const theme of ['light', 'dark']) {
+    if (theme === 'dark') await page.getByRole('button', {name:'Switch to dark theme'}).click();
+    if (info.project.name === 'mobile') {
+      await page.getByRole('button', {name:'Open navigation',exact:true}).click();
+      await page.getByRole('button', {name:'Sources & method',exact:true}).click();
+    } else await page.getByRole('button', {name:'About this data',exact:true}).click();
+    await expect(page.locator('#source-modal')).toBeFocused();
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+    const sourceResult = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+    expect(sourceResult.violations).toEqual([]);
+    if (theme === 'dark') await page.keyboard.press('Escape');
+    else await page.getByRole('button', {name:'Done',exact:true}).click();
+    await expect(page.locator('#source-modal')).not.toBeVisible();
+    if (info.project.name === 'mobile') await expect(page.locator('.burger-btn')).toBeFocused();
+    await page.getByRole('button', {name:'View retail-demo completed details',exact:true}).click();
+    await expect(page.locator('#details-modal')).toBeFocused();
+    await page.waitForFunction(() => document.getAnimations().every(a => a.playState !== 'running'));
+    const detailsResult = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
+    expect(detailsResult.violations).toEqual([]);
+    // Modal focus starts on its root, then Close, then the labeled scroll region.
+    await page.keyboard.press('Tab');
+    await expect(page.getByRole('button', {name:'Close order details',exact:true})).toBeFocused();
+    await page.keyboard.press('Tab');
+    await expect(page.locator('#details-body')).toBeFocused();
+    await page.keyboard.press('PageDown');
+    await expect.poll(() => page.locator('#details-body').evaluate(el => el.scrollTop)).toBeGreaterThan(0);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#details-modal')).not.toBeVisible();
+  }
 });
