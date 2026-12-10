@@ -77,8 +77,33 @@ successfully after the subsequent error/empty styling improvement.
 A separate static HTTP server mounted the build at `/merchant/`; JSON and all
 assets loaded without failed requests, with the expected order count and net
 cash. Theme switching also worked when localStorage was unavailable.
-The published-default-branch reproduction is recorded at handoff.
+The published default branch was cloned directly from GitHub to
+`/tmp/alder-loom-published-check` at reviewed runtime commit `e84c5d7f`.
+`npm ci`, all **12 model tests**, the production build and all **26 browser
+checks** passed from that fresh checkout, including the final recovery-state
+scans. No external dataset directory is needed.
+
+The first hosted run on the moving `ubuntu-latest` alias failed before browser
+tests: its Ubuntu 26.04 image could not install several font dependencies.
+The workflow now pins `ubuntu-24.04`, matching Playwright's supported dependency
+set. That infrastructure fix does not change application or data behavior.
+Hosted CI results are recorded below after completion.
 
 ## Independent review
 
-Pending independent review, corrective work if needed, and re-review.
+An independent agent signed off runtime candidate `e84c5d7f` with **no
+actionable findings**. It did not modify tracked files. The review covered the
+model, controller, styles, documentation, CI and upstream attribution; all
+12 model tests; fixture/generator hashes; source totals and statuses; all six
+order-detail paths; pending-refund arithmetic; combined filters; complete
+20-row returned-order CSV; mobile section links and focus; desktop, tablet,
+narrow-screen and dark inventory views; and storage-denied theme fallback.
+
+It independently ran eight recovery-state axe scans: HTTP error and empty
+orders, each in light/dark, at desktop and 320px mobile widths. Retry restored
+the correct totals. No additional fixes were requested after the scoped alert
+styling and regression checks described above.
+
+Review limits: Chromium emulation, not physical devices; the reviewer inspected
+the documented clean-clone result rather than repeating that 26-test run.
+The implementation checks separately execute the full suite from clean clones.
